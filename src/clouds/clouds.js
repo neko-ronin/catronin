@@ -1,3 +1,4 @@
+import '../tumbler-gate.js'
 for (const button of document.querySelectorAll('[data-print]')) {
   button.addEventListener('click', () => window.print())
   button.hidden = false

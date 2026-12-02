@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import { canEnhance, hasWebGL2, whenIdle } from '../enhance.jsx'
 import './home.css'
+import '../tumbler-gate.js'
 
 // Observational captions only — rename or rewrite these in your own words.
 const SPECIMENS = [

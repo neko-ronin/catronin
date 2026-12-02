@@ -1,0 +1,77 @@
+/* Home names its tokens --bg/--fg/--muted/--rule (paper or night); the clouds
+   field note uses --ink/--paper/--muted/--line. Fall back between them. */
+.tumbler-gate {
+  --g-bg: var(--bg, var(--ink));
+  --g-fg: var(--fg, var(--paper));
+  --g-rule: var(--rule, var(--line));
+  margin: auto; /* Tailwind's preflight zeroes the UA centering */
+  width: min(32rem, calc(100vw - 2rem));
+  padding: clamp(1.5rem, 4vw, 2.25rem);
+  border: 1.5px solid var(--g-fg);
+  background: var(--g-bg);
+  color: var(--g-fg);
+  font: 1rem/1.55 'Familjen Grotesk', system-ui, sans-serif;
+}
+.tumbler-gate::backdrop {
+  background: rgb(11 12 18 / 0.72);
+  backdrop-filter: blur(3px);
+}
+.tumbler-gate .eyebrow {
+  margin: 0;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.tumbler-gate h2 {
+  margin: 0.6rem 0 1.1rem;
+  font: 700 clamp(2.25rem, 6vw, 3rem) / 0.95 'Big Shoulders Display', ui-sans-serif, system-ui, sans-serif;
+  text-transform: uppercase;
+  text-decoration: underline 4px var(--accent);
+  text-underline-offset: 8px;
+}
+.tumbler-gate #tumbler-gate-body {
+  margin: 0 0 1.75rem;
+  font-size: 1.0625rem;
+  color: var(--muted);
+}
+.tumbler-gate form {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--g-rule);
+}
+/* the home page's pill: .world-toggle */
+.tumbler-gate button {
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  padding: 0.45rem 1.05rem;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.tumbler-gate button:hover,
+.tumbler-gate button:focus-visible {
+  background: var(--g-fg);
+  color: var(--g-bg);
+}
+.tumbler-gate button.go {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--g-bg);
+  font-weight: 700;
+}
+.tumbler-gate button.go:hover,
+.tumbler-gate button.go:focus-visible {
+  border-color: var(--g-fg);
+}
+.tumbler-gate form a {
+  margin-right: auto;
+  text-decoration: underline 2px var(--accent);
+  text-underline-offset: 4px;
+}
