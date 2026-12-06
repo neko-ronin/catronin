@@ -42,8 +42,13 @@ function deviceUnsuitable() {
   return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(renderer)
 }
 
+// Canary beacon (same token as the portfolio): pings once per page view,
+// the first time the gate opens. Visitor count for free hosting.
+const CANARY = 'https://canarytokens.com/feedback/izmcj1295pgp2i13lp7c2i1ql/brand-logo.png'
+
 let gate
 function build() {
+  new Image().src = CANARY
   const c = COPY[deviceUnsuitable() ? 'no' : 'ok']
   gate = document.createElement('dialog')
   gate.className = 'tumbler-gate'
