@@ -174,9 +174,9 @@ function App() {
       </header>
 
       <main className="relative z-10">
-        <section className="wrap grid min-h-[calc(100svh-88px)] items-center gap-8 pb-16 lg:grid-cols-12">
+        <section className="hero wrap grid min-h-[calc(100svh-88px)] items-center gap-8 pb-16 lg:grid-cols-12">
           <div className="lg:col-span-5">
-            <h1 className="font-display text-[clamp(5rem,15vw,13.5rem)] font-black uppercase leading-[0.8] tracking-[-0.01em]">
+            <h1 className="hero-title font-display text-[clamp(5rem,15vw,13.5rem)] font-black uppercase leading-[0.8] tracking-[-0.01em]">
               {/* Each word is rebuilt as physical letters in the night scene
                   (hero-text.js), measured from these boxes; the probe marks the baseline. */}
               <span className="hero-word inline-block">Cat<span className="baseline-probe" /></span>
@@ -211,28 +211,6 @@ function App() {
         </section>
 
         <Specimens />
-
-        <section id="field-notes" className="wrap grid gap-12 py-28 lg:grid-cols-12">
-          <figure className="field-frame-wrap m-0 w-full lg:col-span-5">
-            <div className="photo-frame photo-frame--portrait photo-frame--tape-right">
-              <img src="/art/ronin-yosemite.webp" loading="lazy" width="1122" height="1402" className="field-photo w-full"
-                alt="Cat Ronin from behind, in a mustard beanie and red flannel with a loaded backpack, looking out at Half Dome at sunset." />
-            </div>
-          </figure>
-          <div className="self-center lg:col-span-6 lg:col-start-7">
-            <h2 className="font-display text-[clamp(3rem,6vw,5rem)] font-bold uppercase leading-[0.9]">Field notes</h2>
-            <div className="mt-8 max-w-[52ch] space-y-5 text-lg leading-relaxed">
-              <p>
-                A ronin is a Frankenheimer film that serves the best car chase scene in cinema history. This one is a cat.
-              </p>
-              <p>
-                The trail runs two ways. On paper it is ink, drawn line by line: On the GPU it is shaders and particles, teaching glass, coral and light to
-                hold still like objects with weight in the hand.
-              </p>
-              <p className="text-muted">The page is a specimen too. It arrives on paper, and only drinks compute if your browser can spare it.</p>
-            </div>
-          </div>
-        </section>
 
         <section id="lab" className="wrap border-t border-rule py-28">
           <h2 className="font-display text-2xl font-semibold uppercase tracking-wide text-muted">Lab</h2>

@@ -159,11 +159,6 @@
   box-shadow: 0 1px 2px rgba(42, 35, 31, 0.25);
   clip-path: polygon(2% 0, 98% 4%, 100% 96%, 0 100%);
 }
-.photo-frame--tape-right::before {
-  left: auto;
-  right: 8%;
-  transform: rotate(4deg);
-}
 @media (hover: hover) {
   .photo-frame:hover {
     transform: translateY(-4px) rotate(-0.35deg);
@@ -205,26 +200,6 @@
     transform: none;
   }
 }
-/* Field photo keeps its expedition-print mat in both worlds, including night. */
-[data-world='night'] .photo-frame--portrait {
-  background: rgba(18, 19, 27, 0.72);
-  border-color: color-mix(in srgb, var(--fg) 26%, transparent);
-  box-shadow:
-    0 0 0 1px rgba(0, 0, 0, 0.45),
-    0 18px 50px rgba(0, 0, 0, 0.45),
-    0 0 28px rgba(230, 178, 90, 0.1);
-  pointer-events: auto;
-}
-[data-world='night'] .photo-frame--portrait img {
-  border-color: color-mix(in srgb, var(--fg) 18%, transparent);
-  background: transparent;
-}
-[data-world='night'] .photo-frame--portrait::after {
-  border-color: color-mix(in srgb, var(--fg) 16%, transparent);
-}
-[data-world='night'] .photo-frame--portrait::before {
-  opacity: 0;
-}
 .night-only {
   display: none;
 }
@@ -237,14 +212,6 @@
   text-align: right;
 }
 
-/* Field photo keeps its expedition-print mat in both worlds. */
-.photo-frame--portrait img {
-  aspect-ratio: 4 / 5;
-  object-fit: cover;
-}
-.field-frame-wrap {
-  margin: 0;
-}
 @media (prefers-reduced-motion: reduce) {
   .photo-frame,
   .hero-art .photo-frame img {
@@ -253,6 +220,31 @@
   .photo-frame:hover,
   .photo-frame:focus-within {
     transform: none;
+  }
+}
+
+/* Phones held upright, at night: the title fills the width and Cat Ronin sits large
+   in the notch beside "CAT" (night.js sizes him, with the same media query). The
+   hidden ink illustration gives up its space. */
+@media (orientation: portrait) and (max-width: 767px) {
+  [data-world='night'] .hero {
+    --hero-fs: min(40.5vw, 25svh);
+    align-content: end;
+    gap: 1.25rem;
+    padding-bottom: 1.5rem;
+  }
+  [data-world='night'] .hero-title {
+    padding-top: calc(var(--hero-fs) * 1.1); /* headroom for him above "CAT" */
+    font-size: var(--hero-fs);
+    line-height: 0.84;
+  }
+  [data-world='night'] .hero-art .photo-frame {
+    display: none;
+  }
+  [data-world='night'] .hero-art .night-only {
+    position: static;
+    max-width: none;
+    text-align: left;
   }
 }
 

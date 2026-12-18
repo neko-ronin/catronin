@@ -116,6 +116,8 @@ const easeOutBack = (x) => 1 + 2.4 * (x - 1) ** 3 + 1.4 * (x - 1) ** 2 // oversh
 const SEAT = 0.47 // underside of the hakama thighs above his root
 const HIPS_BACK = 0.14 // hips sit this far behind the letters' front edge; knees overhang
 const TALL = 1.47 // seat to ear tips
+// Phones held upright: he and the title are the hero (home.css has the same query).
+const UPRIGHT = matchMedia('(orientation: portrait) and (max-width: 767px)')
 const KEY_DIR = new THREE.Vector3(3, 4, 5).normalize()
 // Opening, in seconds after the night is switched on. The compass iris (1.5s,
 // from the right) reaches the title around 0.9s; the letters rise as it passes,
@@ -222,7 +224,9 @@ export async function mount(el, onFirstFrame) {
   let seated = false
   function sit(t, dt, since) {
     const edge = title.ledge(1, 'I')
-    const s = (1.25 * title.capHeight(1)) / TALL
+    const cap = title.capHeight(1)
+    const s = ((UPRIGHT.matches ? 2.3 : 1.25) * cap) / TALL
+    if (UPRIGHT.matches) edge.x += 0.1 * cap // centred in the notch beside "CAT"
     const pop = since < POP_AT ? 0 : easeOutBack(clamp01((since - POP_AT) / POP_FOR))
     if (pop > 0 && !seated) {
       seated = true
@@ -269,12 +273,19 @@ export async function mount(el, onFirstFrame) {
     // Past the hero, the specimen shrinks into the top-right corner like a lantern,
     // so it never sits on text. `away` is 0 in the hero and 1 once it has left.
     const away = smooth(Math.min(1, scrollY / innerHeight), shown)
-    const center = [0.68 + away * 0.24, 0.5 - away * 0.34]
+    // Upright phones start it small at the upper left, clear of the cat, and set back
+    // so the title scrolls past in front of it (`far` keeps its size on screen).
+    const [cx, cy, size] = UPRIGHT.matches ? [0.24, 0.27, 0.8] : [0.68, 0.5, 1]
+    const center = [cx + away * (0.92 - cx), cy + away * (0.16 - cy)]
     camera.aspect = w / h
     camera.updateProjectionMatrix()
     const halfH = Math.tan((camera.fov * Math.PI) / 360) * camera.position.z
-    group.position.set((center[0] - 0.5) * 2 * halfH * camera.aspect, (0.5 - center[1]) * 2 * halfH, 0)
-    group.scale.setScalar(Math.min(1, camera.aspect * 0.75) * (1 - away * 0.72))
+    const z = UPRIGHT.matches ? -1.2 : 0
+    const far = 1 - z / camera.position.z
+    group.position.set((center[0] - 0.5) * 2 * halfH * camera.aspect, (0.5 - center[1]) * 2 * halfH, z)
+    group.position.x *= far
+    group.position.y *= far
+    group.scale.setScalar(Math.min(1, camera.aspect * 0.75) * (size + away * (0.28 - size)) * far)
     group.rotation.set(0.35 + shown.pointer[1] * 0.6 + p * 2.2, t * 0.12 + shown.pointer[0] * 0.8 + p * 3.1, 0)
 
     // Letters pinned to the DOM title every frame (resizes, scrolling), rising out
