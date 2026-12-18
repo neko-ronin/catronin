@@ -4,9 +4,8 @@ import { useEffect, useRef, useState } from 'react'
 
 export function canEnhance() {
   const mq = (q) => window.matchMedia(q).matches
-  // Phones, reduced-motion and data-saver visitors keep the static page.
+  // Reduced-motion and data-saver visitors keep the static page.
   if (mq('(prefers-reduced-motion: reduce)')) return false
-  if (!mq('(min-width: 768px) and (pointer: fine)')) return false
   if (navigator.connection?.saveData) return false
   if ('gpu' in navigator) return true
   return hasWebGL2()
