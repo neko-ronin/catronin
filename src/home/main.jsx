@@ -240,7 +240,7 @@ function App() {
                 <span className="font-display block text-[clamp(3rem,8vw,6.5rem)] font-bold uppercase leading-none underline decoration-accent decoration-4 underline-offset-8">Tumbler</span>
                 <div className="mt-2">
                   <span className="text-sm font-bold">
-                    0.21.0 Dec 19 2026
+                    0.23.0 Dec 20 2026
                   </span>
                   <span>
                     &nbsp;-&nbsp;
