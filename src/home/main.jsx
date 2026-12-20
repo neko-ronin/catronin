@@ -226,7 +226,7 @@ function App() {
                     &nbsp;-&nbsp;
                   </span>
                   <span className="text-sm">
-                    Added pre-made collections and scenes. Trying out new dial controls.
+                    There's a completely different mobile version for audio mapped orbs.
                   </span>
                 </div>
                 <span className="mt-4 block text-lg text-muted">
@@ -240,17 +240,17 @@ function App() {
                 <span className="font-display block text-[clamp(3rem,8vw,6.5rem)] font-bold uppercase leading-none underline decoration-accent decoration-4 underline-offset-8">Tumbler</span>
                 <div className="mt-2">
                   <span className="text-sm font-bold">
-                    0.17.0 Dec 05 2026
+                    0.21.0 Dec 19 2026
                   </span>
                   <span>
                     &nbsp;-&nbsp;
                   </span>
                   <span className="mt-4 text-sm">
-                    Speed wing barrel rolls. Flight tutorial added. New lake. New map. Game-of-Tag.
+                    Speedflying courses.
                   </span>
                 </div>
                 <span className="mt-4 block text-lg text-muted">
-                  3D demo of a glacial valley serving as a vehicle for agentic software development. Make space, it eats up RAM and GPU. It's not a game but you can climb trees, roll down hills, speedfly via paraglider. Idle freedoms will coalesce into structured gameplay in time. Workflow details will be written up later. An article on cloud development is linked below per someone's inquiry from social media.
+                  It eats up RAM, like it's a game or something. You might freeze up from OOM error. It's a chill little space, not a lot of game in it yet.
                 </span>
               </a>
             )}
