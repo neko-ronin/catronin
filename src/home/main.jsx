@@ -2,15 +2,9 @@ import { StrictMode, useCallback, useEffect, useRef, useState } from 'react'
 import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import { canEnhance, hasWebGL2, whenIdle } from '../enhance.jsx'
+import { Lab, Orbography } from './sections.jsx'
 import './home.css'
 import '../tumbler-gate.js'
-
-// Observational captions only — rename or rewrite these in your own words.
-const SPECIMENS = [
-  { slug: 'coral-reliquary', name: 'Coral reliquary', note: 'A glass dodecahedron holding something that looks alive.' },
-  { slug: 'bloom-orb', name: 'Bloom', note: 'Thin-film ribbons wrapped around a clear orb.' },
-  { slug: 'audio-reactive-beach-boys', name: 'Beach Boys', note: 'Visuals that move with a Beach Boys track.' },
-]
 
 // The companion's compass in the hero illustration: the night opens from here.
 const COMPASS = { x: 0.685, y: 0.64 }
@@ -84,66 +78,6 @@ function useNight(artRef) {
   return { stage, live, world, go }
 }
 
-function Follower({ slug }) {
-  const pane = useRef(null)
-  useEffect(() => {
-    const pos = { x: innerWidth / 2, y: innerHeight / 2 }
-    const shown = { ...pos }
-    let raf
-    const move = (e) => Object.assign(pos, { x: e.clientX, y: e.clientY })
-    const tick = () => {
-      shown.x += (pos.x - shown.x) * 0.12
-      shown.y += (pos.y - shown.y) * 0.12
-      const el = pane.current
-      if (el) {
-        const x = Math.min(shown.x + 28, innerWidth - el.offsetWidth - 16)
-        const y = Math.min(Math.max(shown.y - el.offsetHeight / 2, 16), innerHeight - el.offsetHeight - 16)
-        el.style.transform = `translate3d(${x}px, ${y}px, 0)`
-      }
-      raf = requestAnimationFrame(tick)
-    }
-    addEventListener('pointermove', move, { passive: true })
-    tick()
-    return () => {
-      removeEventListener('pointermove', move)
-      cancelAnimationFrame(raf)
-    }
-  }, [])
-  return (
-    <div ref={pane} className={`follower ${slug ? 'is-on' : ''}`} aria-hidden="true">
-      {SPECIMENS.map((s) => (
-        <video key={s.slug} src={slug === s.slug ? `/work/${s.slug}.mp4` : undefined}
-          muted loop playsInline autoPlay preload="none" className={slug === s.slug ? 'opacity-100' : 'opacity-0'} />
-      ))}
-    </div>
-  )
-}
-
-function Specimens() {
-  const [hover, setHover] = useState(null)
-  const fine = typeof matchMedia !== 'undefined' && matchMedia('(pointer: fine) and (min-width: 900px)').matches
-  return (
-    <section id="specimens" className="wrap relative z-10 py-28">
-      <h2 className="font-display text-2xl font-semibold uppercase tracking-wide text-muted">Orbography</h2>
-      <ul className="mt-6" onPointerLeave={() => setHover(null)}>
-        {SPECIMENS.map((s) => (
-          <li key={s.slug} className="border-t border-rule last:border-b">
-            <details className="group" onPointerEnter={() => setHover(s.slug)}>
-              <summary className="specimen-row">
-                <span className="font-display text-[clamp(2.5rem,7vw,6rem)] font-bold uppercase leading-[0.9] tracking-tight">{s.name}</span>
-                <span className="max-w-[34ch] text-muted">{s.note}</span>
-              </summary>
-              <video className="mb-8 aspect-video w-full max-w-3xl bg-black" src={`/work/${s.slug}.mp4`}
-                controls muted loop playsInline preload="none" />
-            </details>
-          </li>
-        ))}
-      </ul>
-      {fine && <Follower slug={hover} />}
-    </section>
-  )
-}
-
 function App() {
   const art = useRef(null)
   const { stage, live, world, go } = useNight(art)
@@ -210,63 +144,8 @@ function App() {
           </figure>
         </section>
 
-        <Specimens />
-
-        <section id="lab" className="wrap border-t border-rule py-28">
-          <h2 className="font-display text-2xl font-semibold uppercase tracking-wide text-muted">Lab</h2>
-          <div className="mt-6 space-y-16">
-            {webgl2 && (
-              <a href="https://orbius.catronin.com/" className="block max-w-3xl no-underline">
-                <span className="font-display block text-[clamp(3rem,8vw,6.5rem)] font-bold uppercase leading-none underline decoration-accent decoration-4 underline-offset-8">Orbius</span>
-                <div className="mt-2">
-                  <span className="text-sm font-bold">
-                    Nov 22 2026 10:45PM
-                  </span>
-                  <span>
-                    &nbsp;-&nbsp;
-                  </span>
-                  <span className="text-sm">
-                    There's a completely different mobile version for audio mapped orbs.
-                  </span>
-                </div>
-                <span className="mt-4 block text-lg text-muted">
-                  Astra test. Currently slop but can't say I'm not delighted by the 3D artifacts created.
-                  UX and composition architecture is atrocious but I poke at it every once and awhile.
-                </span>
-              </a>
-            )}
-            {webgl2 && (
-              <a href="https://tumbler.catronin.com/" className="block max-w-3xl no-underline">
-                <span className="font-display block text-[clamp(3rem,8vw,6.5rem)] font-bold uppercase leading-none underline decoration-accent decoration-4 underline-offset-8">Tumbler</span>
-                <div className="mt-2">
-                  <span className="text-sm font-bold">
-                    0.23.0 Dec 20 2026
-                  </span>
-                  <span>
-                    &nbsp;-&nbsp;
-                  </span>
-                  <span className="mt-4 text-sm">
-                    Speedflying courses.
-                  </span>
-                </div>
-                <span className="mt-4 block text-lg text-muted">
-                  It eats up RAM, like it's a game or something. You might freeze up from OOM error. It's a chill little space, not a lot of game in it yet.
-                </span>
-              </a>
-            )}
-            {!webgl2 && (
-              <p className="text-lg text-muted">The interactive labs need WebGL 2, and this browser does not offer it.</p>
-            )}
-            <div className="flex flex-col items-start gap-4">
-              <a href="/labs/clouds/" className="text-lg underline decoration-accent underline-offset-4">
-                Tumbler field note · Inside the clouds
-              </a>
-              <a href="/labs/observatory/" className="text-lg underline decoration-accent underline-offset-4">
-                Vertigo field note · Signal in the crowd
-              </a>
-            </div>
-          </div>
-        </section>
+        <Orbography orbius={webgl2} />
+        <Lab webgl2={webgl2} />
       </main>
 
       <footer className="wrap relative z-10 flex flex-wrap justify-between gap-3 py-10 text-sm text-muted">

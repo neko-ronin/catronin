@@ -272,54 +272,295 @@
   padding: 0.5rem 0.75rem;
 }
 
-/* ── Specimen rows ── */
-.specimen-row {
-  display: grid;
-  gap: 0.5rem;
-  padding: 1.75rem 0;
+/* ── Sections ── */
+.section-title {
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 10vw, 6rem);
+  font-weight: 800;
+  line-height: 0.85;
+  text-transform: uppercase;
+}
+.pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 1.1rem;
+  border: 1.5px solid currentColor;
+  border-radius: 999px;
+  text-decoration: none;
+  white-space: nowrap;
   cursor: pointer;
-  list-style: none;
-  transition: color 0.25s ease;
 }
-.specimen-row::-webkit-details-marker {
-  display: none;
+.pill:hover {
+  background: var(--fg);
+  color: var(--bg);
+  text-decoration: none;
 }
-@media (min-width: 900px) {
-  .specimen-row {
-    grid-template-columns: 1fr auto;
-    align-items: end;
-  }
-}
-.specimen-row:hover {
-  color: var(--accent);
+.pill--go {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--bg);
+  font-weight: 700;
 }
 
-.follower {
-  position: fixed;
-  left: 0;
+/* ── Orbography ── a photographer's portfolio hung in front of the studio where the
+   portraits were taken (studio.js). The room is one screen tall and stays put while
+   the prints scroll past. Its light fades out at its own edges, so the paper or the
+   live night sky carries on around it. */
+.orbography {
+  --wall-light: #fbf4e2;
+  --shade: #6d5940;
+  position: relative;
+  padding-bottom: 9rem;
+}
+[data-world='night'] .orbography {
+  --wall-light: #66564f;
+  --muted: #ddd4c1; /* captions sit on the lit wall, not on the night */
+  --shade: #07070b;
+}
+.studio {
+  position: absolute;
+  inset: 0;
+}
+.studio-room {
+  position: sticky;
   top: 0;
-  z-index: 30;
-  width: 340px;
-  aspect-ratio: 16 / 10;
-  pointer-events: none;
+  height: 100vh;
+  height: 100svh;
   overflow: hidden;
-  border-radius: 6px;
-  background: #000;
-  opacity: 0;
-  scale: 0.92;
-  transition: opacity 0.3s ease, scale 0.3s ease;
+  background: radial-gradient(60% 50% at 60% 50%, var(--wall-light), color-mix(in srgb, var(--wall-light) 55%, transparent) 55%, transparent);
 }
-.follower.is-on {
-  opacity: 1;
-  scale: 1;
-}
-.follower video {
+.studio-room > * {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  object-fit: cover;
-  transition: opacity 0.3s ease;
+}
+.studio-shade {
+  color: var(--shade);
+  opacity: 0.3;
+  filter: blur(7px);
+  mask-image: linear-gradient(transparent, #000 28%, #000 82%, transparent);
+}
+[data-world='night'] .studio-shade {
+  opacity: 0.72;
+}
+.studio-ink {
+  color: var(--fg); /* opacity follows the scroll, in studio.js */
+}
+.studio-flash {
+  opacity: 0;
+  background: radial-gradient(50% 60% at 62% 52%, color-mix(in srgb, #fff6e0 38%, transparent), transparent);
+}
+/* The first screen belongs to the studio: title up top, the session underneath. */
+.sitting {
+  min-height: 100vh;
+  min-height: 100svh;
+  padding-top: clamp(5rem, 12vh, 8rem);
+}
+.wall {
+  display: grid;
+  gap: 4.5rem;
+}
+.print {
+  display: block;
+  width: 100%;
+  padding: clamp(8px, 1vw, 14px);
+  border: 1px solid var(--rule);
+  background: color-mix(in srgb, var(--bg) 60%, #fff);
+  box-shadow: 0 18px 40px -18px rgba(20, 14, 8, 0.55);
+  cursor: zoom-in;
+  transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+[data-world='night'] .print {
+  background: #17161d;
+  box-shadow: 0 22px 50px -16px #000;
+}
+.print > * {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #000;
+}
+@media (hover: hover) {
+  .print:hover {
+    transform: translateY(-6px);
+    box-shadow: 0 34px 60px -22px rgba(20, 14, 8, 0.7);
+  }
+}
+@media (min-width: 900px) {
+  .wall {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 6.5rem 1.5rem;
+    align-items: start;
+  }
+  .wall > li {
+    grid-column: var(--at);
+    margin-top: var(--drop);
+  }
+}
+
+/* ── Lab ── a game showcase: footage first, each game with its own staging. */
+.lab {
+  padding-block: 7rem 6rem;
+  border-top: 1px solid var(--rule);
+}
+.game {
+  display: grid;
+  gap: 1.75rem;
+  margin-top: 8rem;
+}
+.game--tumbler {
+  margin-top: 3rem;
+}
+.game-info {
+  display: grid;
+  gap: 1.25rem;
+  align-content: start;
+}
+.game-info p {
+  max-width: 52ch;
+}
+.game-name {
+  font-size: clamp(3.5rem, 9vw, 6.5rem);
+  font-weight: 800;
+  line-height: 0.86;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+.game-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.25rem;
+  margin-top: 1.25rem;
+}
+.field-note {
+  text-decoration: underline;
+  text-decoration-color: var(--accent);
+  text-decoration-thickness: 2px;
+}
+.screen {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border: 1.5px solid var(--fg);
+  border-radius: 3px;
+  background: #000;
+  cursor: pointer;
+}
+[data-world='night'] .screen {
+  border-color: var(--rule);
+}
+.screen > * {
+  display: block;
+  width: 100%;
+  height: auto;
+  transition: scale 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@media (hover: hover) {
+  .screen:hover {
+    border-color: var(--accent);
+  }
+  .screen:hover > * {
+    scale: 1.02;
+  }
+}
+.game--vertigo .screen {
+  max-width: 26rem;
+  margin-inline: auto;
+}
+.mutie-stills {
+  display: grid;
+  gap: 0.75rem;
+}
+@media (min-width: 900px) {
+  .game {
+    gap: 2.5rem;
+  }
+  .game--tumbler .game-info,
+  .game--mutie .game-info {
+    grid-template-columns: 7fr 5fr;
+    column-gap: 2.5rem;
+  }
+  .game--vertigo {
+    grid-template-columns: 7fr 5fr;
+    align-items: center;
+  }
+  .game--mittenmoor {
+    grid-template-columns: 8fr 5fr;
+    align-items: end;
+  }
+  .game--orbius {
+    grid-template-columns: 7fr 5fr;
+    align-items: center;
+    padding-top: 5rem;
+    border-top: 1px solid var(--rule);
+  }
+  /* One wide still beside two stacked ones, all the same shape. */
+  .mutie-stills {
+    grid-template-columns: 2fr 1fr;
+    grid-template-rows: 1fr 1fr;
+  }
+  .mutie-stills > :first-child {
+    grid-row: span 2;
+  }
+  .mutie-stills img {
+    height: 100%;
+    object-fit: cover;
+  }
+  .game--mittenmoor .game-name {
+    font-size: clamp(3rem, 5.6vw, 5rem);
+  }
+}
+
+/* ── Viewer ── */
+.viewer {
+  width: fit-content;
+  max-width: min(94vw, 1280px);
+  max-height: 96svh;
+  margin: auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #ede5d3;
+}
+.viewer::backdrop {
+  background: rgba(8, 8, 12, 0.93);
+}
+.viewer > video,
+.viewer > img {
+  display: block;
+  width: auto;
+  height: auto;
+  min-width: min(94vw, 40rem);
+  max-width: 100%;
+  max-height: 78svh;
+  margin-inline: auto;
+  object-fit: contain;
+}
+.viewer-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 2rem;
+  padding: 1rem 2px 4px;
+}
+.viewer-bar p {
+  display: grid;
+  gap: 0.35rem;
+}
+.viewer .pill:hover {
+  background: #ede5d3;
+  color: #0b0c12;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .print,
+  .screen > * {
+    transition: none;
+  }
 }
 
 /* ── The compass iris: night opens from the companion's compass ── */
