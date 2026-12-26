@@ -257,9 +257,14 @@ function App() {
             {!webgl2 && (
               <p className="text-lg text-muted">The interactive labs need WebGL 2, and this browser does not offer it.</p>
             )}
-            <a href="/labs/clouds/" className="inline-block text-lg underline decoration-accent underline-offset-4">
-              Tumbler field note · Inside the clouds
-            </a>
+            <div className="flex flex-col items-start gap-4">
+              <a href="/labs/clouds/" className="text-lg underline decoration-accent underline-offset-4">
+                Tumbler field note · Inside the clouds
+              </a>
+              <a href="/labs/observatory/" className="text-lg underline decoration-accent underline-offset-4">
+                Vertigo field note · Signal in the crowd
+              </a>
+            </div>
           </div>
         </section>
       </main>

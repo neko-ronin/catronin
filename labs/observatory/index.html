@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="I built an observatory for a simulated neighbourhood of 24 people. A field note on finding which changes really matter, and which were luck.">
+  <meta name="theme-color" content="#0b0c12">
+  <meta property="og:title" content="Signal in the crowd · Catronin Lab">
+  <meta property="og:description" content="A field note on the Vertigo social observatory, a first tool for watching a simulated society and testing what changes it.">
+  <meta property="og:image" content="https://catronin.com/labs/observatory/city.webp">
+  <link rel="canonical" href="https://catronin.com/labs/observatory/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/src/clouds/clouds.css">
+  <style>
+    .measurements td:last-child { color: inherit; }
+    .measurements strong { color: var(--paper); }
+    .plate { grid-column: 2; }
+    .plate img { width: 100%; }
+    .plate figcaption { padding-top: .65rem; color: var(--muted); font-size: .9rem; }
+    .plate .eyebrow { display: block; }
+    @media (max-width: 720px) { .plate { grid-column: 1; } }
+  </style>
+  <script type="module" src="/src/clouds/clouds.js"></script>
+  <title>Signal in the crowd · Catronin Lab</title>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to article</a>
+  <header class="site-header wrap">
+    <a class="brand" href="/" aria-label="Catronin home">Catronin<span>.</span></a>
+    <nav aria-label="Site">
+      <a href="/labs/">Lab</a>
+    </nav>
+  </header>
+
+  <main id="content">
+    <article>
+      <header class="hero wrap">
+        <div class="hero-copy">
+          <p class="eyebrow"><span class="crosshair" aria-hidden="true">✦</span> Vertigo / Social simulation field note</p>
+          <h1>Signal in the <em>crowd</em></h1>
+          <p class="deck">Vertigo is a city I’m building, full of people who hold grudges. I made an observatory to find out why.</p>
+          <div class="actions">
+            <a class="button primary" href="/labs/observatory/vertigo-observatory.md" download><span aria-hidden="true">↓</span> Download Markdown</a>
+            <button class="button secondary" type="button" data-print hidden>Print / Save PDF</button>
+          </div>
+          <noscript><p class="small">Use your browser’s Print command to save a PDF.</p></noscript>
+        </div>
+        <figure class="hero-figure">
+          <img src="/labs/observatory/city.webp" width="1600" height="1000" fetchpriority="high" alt="The observatory’s City view. Small figures walk, wait and talk on the stacked floors of the Fold. Above them, a grid of 24 windows shows what each resident is doing.">
+          <figcaption><span>Fig. 01 <span class="muted">/ City view</span></span><span>24 residents · Day 2, 0:45</span></figcaption>
+        </figure>
+      </header>
+
+      <div class="folio wrap">
+        <nav class="contents" aria-label="On this page">
+          <a href="#instrument"><span>01</span> The instrument</a>
+          <a href="#signal"><span>02</span> The signal</a>
+          <a href="#doubt"><span>03</span> The doubt</a>
+          <a href="#next"><span>04</span> What’s next</a>
+        </nav>
+
+        <section class="chapter" id="instrument" aria-labelledby="instrument-title">
+          <div class="chapter-heading">
+            <p class="eyebrow">01 / The instrument</p>
+            <h2 id="instrument-title">Open up a neighbourhood</h2>
+          </div>
+          <div class="chapter-body">
+            <p class="lead">The Fold is one neighbourhood in Vertigo: 24 people on three floors of a former office. They work, trade, gossip and cover each other’s shifts. I wrote the rules for each of them. Nobody wrote the society that comes out.</p>
+            <p>That’s the part I love, and it’s also the problem. When someone stops trusting a neighbour, the cause might be a bad mood, a rumour from yesterday or a cable car that ran late. Watching the city go by won’t tell me which. So I built a control board that can.</p>
+            <dl class="recipe">
+              <div>
+                <dt><span>01</span> Ask one person why</dt>
+                <dd>Pick anyone and see their needs, reasons, memories and bonds, plus who they would stop to talk to right now. Then change something about them and watch their day split from the one they would have had.</dd>
+              </div>
+              <div>
+                <dt><span>02</span> See the whole web</dt>
+                <dd>Trust runs in both directions, and the two can disagree. In one capture Kito trusts Iri 58% and gets 85% back. The Bonds view draws every tie and lets me drag back through its history.</dd>
+              </div>
+              <div>
+                <dt><span>03</span> Separate fact from belief</dt>
+                <dd>Every parcel traded in the Fold is full. A tense or guarded buyer can still believe it was short, a rival can lie about it, and either story can travel. The board shows what each person saw, believed and said.</dd>
+              </div>
+              <div>
+                <dt><span>04</span> Watch without touching</dt>
+                <dd>The board runs the game’s own code, so there is no second model to drift out of date. The game sends its state once a second and never listens for a reply. An automated check runs a day with and without the recorder and requires identical cities at the end.</dd>
+              </div>
+            </dl>
+            <figure class="formula">
+              <figcaption class="eyebrow">Do I want to stop and talk to you?</figcaption>
+              <pre><code>wish = 0.58 × openness + 0.39 × mood + 0.37 × trust
+     − 0.38 × stress
+     − 0.23 if you are a stranger from another floor
+     + 0.12 if I owe you a favour
+
+I ask at 0.59. You answer at 0.44.</code></pre>
+            </figure>
+            <p class="small">Two elders are warier of strangers and use 0.39 in place of 0.23. I chose all of these numbers by hand.</p>
+          </div>
+        </section>
+
+        <section class="chapter" id="signal" aria-labelledby="signal-title">
+          <div class="chapter-heading">
+            <p class="eyebrow">02 / The signal</p>
+            <h2 id="signal-title">Did I do that?</h2>
+          </div>
+          <div class="chapter-body">
+            <p class="lead">If a conversation starts a moment later, different people meet next. Run the same morning twice at slightly different frame rates and you get two different societies. So how do I know that a change of mine did anything?</p>
+            <p>The Lab lives through several mornings with my change and several without it. Each morning has its own pace and slightly different starting needs. The Lab calls a difference real when the two sets don’t overlap at all, or when their averages sit more than three standard errors apart. Everything else it calls luck.</p>
+            <p>I ran its six built-in experiments for this post:</p>
+            <table class="measurements">
+              <caption>After three days, averaged over 12 mornings. Bold means the Lab called it real.</caption>
+              <thead><tr><th scope="col">Change</th><th scope="col">Talks</th><th scope="col">Pairs who met</th><th scope="col">Trust</th><th scope="col">Complaints</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">None</th><td>126</td><td>88</td><td>57.3%</td><td>11.9</td></tr>
+                <tr><th scope="row">Everyone is open</th><td><strong>176</strong></td><td><strong>112</strong></td><td><strong>59.6%</strong></td><td><strong>0</strong></td></tr>
+                <tr><th scope="row">No fear of strangers</th><td><strong>137</strong></td><td><strong>98</strong></td><td><strong>56.0%</strong></td><td>11.8</td></tr>
+                <tr><th scope="row">Everyone runs late</th><td><strong>120</strong></td><td>86</td><td>57.1%</td><td><strong>9.4</strong></td></tr>
+                <tr><th scope="row">Nobody forgives</th><td>126</td><td>87</td><td><strong>56.3%</strong></td><td>12.0</td></tr>
+                <tr><th scope="row">One floor shuts down</th><td><strong>82</strong></td><td><strong>81</strong></td><td><strong>52.9%</strong></td><td><strong>32.8</strong></td></tr>
+                <tr><th scope="row">One person shuts down</th><td>125</td><td>89</td><td>57.1%</td><td>12.0</td></tr>
+              </tbody>
+            </table>
+            <p>This is where I started grinning. Three things I wouldn’t have spotted by watching:</p>
+            <ol class="history">
+              <li><h3>More friends, slightly less trust</h3><p>Take away the fear of strangers and more people meet, with more ties between floors. Average trust drops by about a point. My guess is that all those new acquaintances haven’t had time to deepen.</p></li>
+              <li><h3>Linn paid for other people’s suspicion</h3><p>I made the eight people of the Lantern floor guarded. Linn lives on a different floor, and I changed nothing about Linn. But Linn works on the Lantern floor, and ended up 16 points less trusted. Some of the damage landed on a person I never touched.</p></li>
+              <li><h3>Late people complained less</h3><p>Stress makes buyers suspicious, so I expected rushing everyone to cause more complaints. They fell from about 12 to 9. I checked whether people were simply trading less, and that didn’t explain it. I don’t know the answer yet, but now I know there’s a question.</p></li>
+            </ol>
+          </div>
+          <figure class="comparison" aria-labelledby="comparison-caption">
+            <div class="comparison-images">
+              <div class="capture before">
+                <img src="/labs/observatory/bonds-before.webp" width="1425" height="990" loading="lazy" alt="The web of trust among 24 residents on three floors, dense with pale lines of trust.">
+                <span aria-hidden="true">As it is</span>
+              </div>
+              <div class="capture after">
+                <img src="/labs/observatory/bonds-after.webp" width="1425" height="990" loading="lazy" alt="The same residents after the Lantern floor became guarded. There are fewer pale lines, and more dashed purple lines of distrust around the middle floor.">
+                <span aria-hidden="true">Lantern floor guarded</span>
+              </div>
+            </div>
+            <div class="compare-controls" hidden>
+              <label for="split">Reveal “as it is”</label>
+              <input type="range" id="split" min="0" max="100" value="50" aria-describedby="comparison-caption">
+              <output for="split">50%</output>
+            </div>
+            <figcaption id="comparison-caption"><span class="eyebrow">Fig. 02 / One morning, two societies</span> The same people after three days. Pale lines are trust. Dashed purple lines are distrust.</figcaption>
+          </figure>
+        </section>
+
+        <section class="chapter" id="doubt" aria-labelledby="doubt-title">
+          <div class="chapter-heading">
+            <p class="eyebrow">03 / The doubt</p>
+            <h2 id="doubt-title">Testing the test</h2>
+          </div>
+          <div class="chapter-body">
+            <p class="lead">A tool that finds signal should also be asked how often it sees things that aren’t there. So I gave it nothing to find.</p>
+            <p>I ran 40 mornings with no changes at all, then compared random groups of them 20,000 times. With five mornings on each side, the Lab’s default, at least one of its ten measures came up “real” in about 10% of comparisons. With 12 on each side it was about 4.5%. Checking ten things at once gives luck ten chances. That’s why the table above uses 12, and why correcting for it is high on my list.</p>
+            <div class="atlas-note">
+              <h3>What these results can’t tell you</h3>
+              <p>They describe my rules. I made those rules up, and nothing here has been checked against how real people behave. Some results are partly built in, too: a buyer below 17% openness always expects a short parcel, so a guarded floor was bound to complain more. How far the damage spreads is the interesting part.</p>
+            </div>
+            <div class="atlas-note">
+              <h3>“Real” doesn’t mean “big”</h3>
+              <p>In the guarded-floor run the Lab flagged average stress for moving from 7% to 6%. And the “one person shuts down” result says less than it seems to. That person was Oda, whose openness was already under 5%, so there was almost nothing left to shut.</p>
+            </div>
+          </div>
+          <figure class="plate">
+            <img src="/labs/observatory/lab.webp" width="2000" height="858" loading="lazy" alt="Lab results for the guarded floor. Ten rows of dots, one dot per morning. Grey and amber dots separate clearly for trust, distrust, grievances, talks and complaints, and mix together for average mood.">
+            <figcaption><span class="eyebrow">Fig. 03 / Every morning is a dot</span> The guarded-floor experiment. Grey is the Fold as it is and amber is the changed one. Where the colours separate, the change did something. Each row has its own scale.</figcaption>
+          </figure>
+        </section>
+
+        <section class="chapter" id="next" aria-labelledby="next-title">
+          <div class="chapter-heading">
+            <p class="eyebrow">04 / What’s next</p>
+            <h2 id="next-title">A first draft</h2>
+          </div>
+          <div class="chapter-body">
+            <p class="lead">This is early tooling for a small, invented society. What excites me is the loop: see something odd, ask one person why, change one thing, then find out whether it held.</p>
+            <ol class="checklist">
+              <li><strong>In Vertigo:</strong> chase the late-shift puzzle, correct for checking ten measures at once, and take the Lab beyond the Fold. Today it experiments on those 24 people only.</li>
+              <li><strong>In other games:</strong> give designers a way to see why their characters fell out, and whether a tweak fixed it or they just got a good run.</li>
+              <li><strong>In groups of AI agents:</strong> ask the same questions. Who believes what, who told them, and did my change help?</li>
+              <li><strong>Closer to real life:</strong> replace my invented numbers with measured ones and see which findings survive. That needs real data and people who know the field.</li>
+            </ol>
+            <p>I like problems where the answer is buried in a lot of moving parts and the tool to dig it out doesn’t exist yet. If you have one of those, I’d enjoy hearing about it.</p>
+            <p class="small">All captures and numbers come from the observatory’s practice city, which runs the game’s own rules. The Markdown version has the method and the full results.</p>
+          </div>
+        </section>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer wrap">
+    <div><p class="eyebrow">Catronin Lab / Vertigo</p><p>Take the field note with you.</p></div>
+    <div class="actions">
+      <a class="button primary" href="/labs/observatory/vertigo-observatory.md" download><span aria-hidden="true">↓</span> Download Markdown</a>
+      <button class="button secondary" type="button" data-print hidden>Print / Save PDF</button>
+    </div>
+  </footer>
+</body>
+</html>
