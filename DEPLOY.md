@@ -46,7 +46,9 @@ is a single click and TLS is issued automatically.
 ## Notes
 
 - `wrangler.jsonc` sets `assets.directory = "./dist"` and `not_found_handling =
-  "404-page"`. There is no Worker script; Cloudflare serves the assets directly.
+  "404-page"`. Cloudflare serves the assets directly, except `.mp4` and `.m4a`: those run
+  `worker/media.js`, which answers byte-range requests so Safari and iPhones can play them.
+  After a deploy: `node tools/media/check_ranges.mjs https://catronin.com`
 - Pages-per-file limit is 25 MiB. Anything larger (heavy meshes, HDRIs) belongs in R2:
   10 GB free, zero egress fees.
 - Bundle is ~535 kB / ~133 kB gzipped, almost entirely three.js core.

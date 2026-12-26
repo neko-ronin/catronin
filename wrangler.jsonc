@@ -1,12 +1,19 @@
 {
   // Deploys ./dist as a static-asset Worker. Static asset requests are free
-  // and unlimited on Cloudflare, including the Free plan.
+  // and unlimited on Cloudflare, including the Free plan. Media is the exception:
+  // it goes through worker/media.js so Safari can fetch byte ranges, and those
+  // requests count as Worker requests (Free plan: 100,000 a day).
   "name": "catronin",
+  "main": "./worker/media.js",
   "compatibility_date": "2026-09-24",
   "assets": {
     "directory": "./dist",
-    "not_found_handling": "404-page"
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    "run_worker_first": ["/*.mp4", "/*.m4a"]
   },
+  // Errors only: no per-request logs, so visitors' addresses are not kept.
+  "observability": { "enabled": true, "logs": { "invocation_logs": false } },
   // Custom domains are created by `wrangler deploy` itself: the zone is already
   // in this Cloudflare account, so this adds the DNS record and issues TLS.
   "routes": [
