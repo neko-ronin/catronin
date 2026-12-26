@@ -1,0 +1,74 @@
+/* Development Scrapbook: a picture-led long read on top of the field notes' tokens (clouds.css). */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+body { background: var(--ink); }
+
+.cover {
+  display: grid;
+  align-items: end;
+  min-height: min(92svh, 62rem);
+  padding-block: 45svh 3rem;
+  background: linear-gradient(#0b0c1200 30%, #0b0c12d9 72%, var(--ink)), url("/labs/scrapbook/pictures/now-nose.jpg") 60% 30% / cover;
+}
+.cover h1 { max-width: 9ch; margin-block: .7rem 1.35rem; font-size: clamp(4rem, 11vw, 9.4rem); }
+.cover .lead { max-width: 58ch; }
+time { color: var(--accent); font-weight: 650; }
+
+.scrapbook .contents { gap: .1rem 1.6rem; margin-bottom: 1rem; }
+.scrapbook .contents a { display: inline-flex; align-items: center; min-height: 2.5rem; }
+
+.scrapbook section { padding-top: clamp(4.5rem, 9vw, 8rem); scroll-margin-top: -2rem; }
+.scrapbook h2 {
+  max-width: 18ch;
+  margin-block: .5rem 1.4rem;
+  font-size: clamp(2.8rem, 6vw, 5.4rem);
+  line-height: .95;
+  text-wrap: balance;
+}
+.scrapbook section > h3 { margin-block: 3rem 1rem; font: 700 2rem/1 var(--display); text-transform: uppercase; }
+.scrapbook section > p { max-width: 66ch; margin-block: 1.1rem; font-size: 1.12rem; }
+.scrapbook section > .lead { font-size: clamp(1.25rem, 1.9vw, 1.5rem); }
+
+.scrapbook figure { margin-block: 1.75rem; }
+.scrapbook img, .scrapbook video { display: block; width: 100%; height: auto; background: #000; }
+.scrapbook audio { width: min(100%, 36rem); }
+.scrapbook figcaption { padding-top: .55rem; color: var(--muted); font-size: .92rem; line-height: 1.4; }
+
+.two, .three, .four, .six { display: grid; align-items: start; gap: 1.5rem 1rem; margin-block: 1.75rem; }
+.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.six { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+:is(.two, .three, .four) > figure { margin: 0; }
+.narrow { max-width: 48rem; }
+.reel { display: grid; grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); align-items: center; gap: 2.5rem; }
+.reel p + p { margin-top: 1rem; color: var(--muted); }
+
+.choice { max-width: 48rem; margin-block: 2.25rem; padding: 1.2rem 1.4rem; background: #181a24; }
+.choice b { color: var(--accent); }
+.choice p + p { margin-top: .3rem; }
+
+.scrapbook section > ul { max-width: 68ch; padding-left: 1.2rem; }
+.scrapbook li + li { margin-top: .8rem; }
+.scrapbook li::marker { color: var(--accent); }
+.scrapbook dl { display: grid; grid-template-columns: max-content minmax(0, 1fr); align-items: baseline; gap: .4rem 1.4rem; }
+.scrapbook dt { color: var(--accent); font: 700 2.2rem/1 var(--display); font-variant-numeric: tabular-nums; text-align: right; }
+
+.site-footer { margin-top: 6rem; border-top: 1px solid var(--line); }
+.site-footer > p { max-width: 60ch; color: var(--muted); font-size: .95rem; }
+
+@media (max-width: 720px) {
+  .two, .three, .reel { grid-template-columns: minmax(0, 1fr); }
+  .four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .six { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .scrapbook dl { gap: .5rem .9rem; }
+  .scrapbook dt { font-size: 1.7rem; }
+}
+@media print {
+  .cover { min-height: 0; padding-block: 0 10pt; background: none; }
+  .choice { padding: 6pt 0; border-block: 1px solid var(--line); background: none; }
+  .scrapbook section { padding-top: 14pt; }
+  .scrapbook h2 { font-size: 25pt; }
+  audio { display: none; }
+}

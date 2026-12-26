@@ -16,6 +16,7 @@ export default defineConfig({
         fieldnote: page('./labs/fieldnote/index.html'),
         clouds: page('./labs/clouds/index.html'),
         observatory: page('./labs/observatory/index.html'),
+        scrapbook: page('./labs/scrapbook/index.html'),
       },
     },
   },

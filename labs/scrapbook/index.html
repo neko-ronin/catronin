@@ -1,0 +1,494 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Development Scrapbook · Catronin Lab</title>
+  <meta name="description" content="Fifteen days from a flat, blocky bridge to a city with weather, water, music and 480 people to meet.">
+  <meta name="theme-color" content="#0b0c12">
+  <meta property="og:type" content="article">
+  <meta property="og:title" content="Vertigo: Development Scrapbook · Catronin Lab">
+  <meta property="og:description" content="Fifteen days from a flat, blocky bridge to a city with weather, water, music and 480 people to meet.">
+  <meta property="og:image" content="https://catronin.com/labs/scrapbook/pictures/now-nose.jpg">
+  <link rel="canonical" href="https://catronin.com/labs/scrapbook/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" as="image" href="/labs/scrapbook/pictures/now-nose.jpg" fetchpriority="high">
+  <link rel="stylesheet" href="/src/clouds/clouds.css">
+  <link rel="stylesheet" href="/src/scrapbook/scrapbook.css">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to article</a>
+  <header class="site-header wrap">
+    <a class="brand" href="/" aria-label="Catronin home">Catronin<span>.</span></a>
+    <nav aria-label="Site"><a href="/labs/">Lab</a></nav>
+  </header>
+
+  <main id="content">
+  <article>
+    <header class="cover"><div class="wrap">
+      <p>Vertigo, <time>December 12 to 26, 2026</time></p>
+      <h1>Development Scrapbook</h1>
+      <p class="lead">Fifteen days from a flat, blocky bridge to a city with weather, water, music, a hillside, a floor beneath the clouds and 480 people to meet. This is how it got here, what was decided on the way, and the pictures worth keeping.</p>
+    </div></header>
+
+    <div class="scrapbook wrap">
+    <nav class="contents" aria-label="On this page">
+      <a href="#crossing">The crossing</a>
+      <a href="#promises">Promises</a>
+      <a href="#people">People</a>
+      <a href="#fold">The Fold</a>
+      <a href="#stream">Everyone at once</a>
+      <a href="#mood">Mood and cast</a>
+      <a href="#low">Low Works</a>
+      <a href="#living">A living city</a>
+      <a href="#sound">Sound</a>
+      <a href="#weather">Weather</a>
+      <a href="#lean">The Lean</a>
+      <a href="#falling">Falling</a>
+      <a href="#hands">Hands</a>
+      <a href="#ground">The ground</a>
+      <a href="#home">Going home</a>
+      <a href="#observatory">The observatory</a>
+      <a href="#now">Then and now</a>
+      <a href="#decisions">Decisions</a>
+      <a href="#wrong">What went wrong</a>
+    </nav>
+
+<section id="crossing"><time>December 12</time>
+<h2>One crossing, by hand</h2>
+<p class="lead">The commission asked for a city “where crossing an abyss is an ordinary part of going home.” It also said to direct one flight by hand before generating anything.</p>
+<p>So the first day made one place, the Rain Exchange: a warm doorway, a bridge, and a small walking nursery that people step aside for. By evening the five Skywalk studies had become one canyon you could fly through.</p>
+<figure><video playsinline width="1120" height="630" controls loop muted preload="none" poster="/labs/scrapbook/pictures/then-first.jpg" src="/labs/scrapbook/films/rain-exchange.mp4"></video><figcaption>The Rain Exchange on the first day. People were stacks of boxes, but the light, the haze and the drop were already Vertigo.</figcaption></figure>
+<div class="two">
+<figure>
+<img src="/labs/scrapbook/pictures/then-canyon.jpg" width="1280" height="720" loading="lazy" alt=""><figcaption>The Skywalk, December 12.</figcaption></figure>
+<figure>
+<img src="/labs/scrapbook/pictures/then-nightthen.jpg" width="1280" height="720" loading="lazy" alt=""><figcaption>The first night: black, with hot lamps. That idea lasted.</figcaption></figure>
+</div>
+<div class="choice">
+<p><b>Decision: write our own small engine.</b></p>
+<p>TypeScript and WebGPU, few dependencies, no voxels to start with. It kept the light, lens and air easy to change by hand.</p>
+</div>
+</section>
+
+<section id="promises"><time>December 12 to 13</time>
+<h2>A city that keeps its promises</h2>
+<p>The next question was whether anybody lived here. Residents got errands, energy, trust and memories. Mara could offer to carry a load, Ari could refuse, and you could stop time and read why.</p>
+<div class="three">
+<figure>
+<img src="/labs/scrapbook/pictures/then-promise.jpg" width="1280" height="720" loading="lazy" alt=""><figcaption>Pausing Mara in the middle of a decision.</figcaption></figure>
+<figure>
+<img src="/labs/scrapbook/pictures/then-market.jpg" width="1280" height="720" loading="lazy" alt=""><figcaption>The market, with brass chains to catch the rain.</figcaption></figure>
+<figure>
+<img src="/labs/scrapbook/pictures/then-tram.jpg" width="1280" height="720" loading="lazy" alt=""><figcaption>The tram grew to four stops.</figcaption></figure>
+</div>
+<p>On the 13th the Seed ferry joined the two districts, and the Skywalk filled with a modular crowd.</p>
+<div class="three">
+<figure>
+<img src="/labs/scrapbook/pictures/then-blocks.jpg" width="1280" height="720" loading="lazy" alt=""><figcaption>Morning of the crowd study: before.</figcaption></figure>
+<figure>
+<img src="/labs/scrapbook/pictures/then-modular.jpg" width="1280" height="720" loading="lazy" alt=""><figcaption>After: clothes, robots and flower baskets.</figcaption></figure>
+<figure>
+<img src="/labs/scrapbook/pictures/then-together.jpg" width="1280" height="720" loading="lazy" alt=""><figcaption>Friends walk together and make room.</figcaption></figure>
+</div>
+<div class="choice">
+<p><b>Decision: no wages, no prices.</b></p>
+<p>People barter, share and volunteer. A shared ledger holds evidence next to misunderstandings and lies. It made every trade a story about who trusts whom.</p>
+</div>
+</section>
+
+<section id="people"><time>December 14 to 18</time>
+<h2>Three people, ten times over</h2>
+<p>The crowd was lively from afar and crude up close. Rather than improve 480 people a little, the work stopped on three: a courier in a poncho, a rambler with two knots of blue hair, and a robot florist.</p>
+<div class="two">
+<figure>
+<img src="/labs/scrapbook/pictures/lineup.jpg" width="1400" height="876" loading="lazy" alt=""><figcaption>The three in their first fitting.</figcaption></figure>
+<figure>
+<img src="/labs/scrapbook/pictures/faces.jpg" width="1400" height="554" loading="lazy" alt=""><figcaption>The same three at the tenth, which I approved as the standard.</figcaption></figure>
+</div>
+<p>Ears, eyelids, shoulder slopes and the way a scarf sits were corrected from pins I placed on the pictures. Ten more walkers followed, then nine machines, a gardener and a teenage apprentice, then everyone else.</p>
+<figure>
+<img src="/labs/scrapbook/pictures/plate.jpg" width="1400" height="700" loading="lazy" alt=""><figcaption>Twelve of the remaining 456 residents, recombined from the hand-made parts.</figcaption></figure>
+<div class="three">
+<figure>
+<img src="/labs/scrapbook/pictures/rambler1.jpg" width="1400" height="876" loading="lazy" alt=""><figcaption>The rambler: catalogue model and first fitting, December 14.</figcaption></figure>
+<figure>
+<img src="/labs/scrapbook/pictures/painted014.jpg" width="1400" height="1666" loading="lazy" alt=""><figcaption>Studio portrait, December 22.</figcaption></figure>
+<figure>
+<img src="/labs/scrapbook/pictures/head014.jpg" width="960" height="1200" loading="lazy" alt=""><figcaption>In the game, December 23.</figcaption></figure>
+</div>
+<div class="choice">
+<p><b>Decision: quality first, then quantity.</b></p>
+<p>Finish a few people by hand until they are right, then build the many from their parts.</p>
+</div>
+</section>
+
+<section id="fold"><time>December 15 to 16</time>
+<h2>The Fold</h2>
+<p>A new district filled the gap between two towers. Homes were made in old office floors, joined by stairs and two patched cable lines. Twenty-four volunteers live there, keep shifts, meet at doors and remember each other.</p>
+<figure>
+<img src="/labs/scrapbook/pictures/fold.jpg" width="1280" height="720" loading="lazy" alt=""><figcaption>Changing cables in the Fold.</figcaption></figure>
+</section>
+
+<section id="stream"><time>December 18 to 21</time>
+<h2>Everyone at once, and you among them</h2>
+<p>All 480 residents could now be dressed, but not loaded together. They learned to arrive as you come near, in four levels of detail. The same days brought the first player: someone to walk as, with a choice of character.</p>
+<div class="two">
+<figure>
+<img src="/labs/scrapbook/pictures/then-player.jpg" width="1280" height="720" loading="lazy" alt=""><figcaption>The first visitor, December 19.</figcaption></figure>
+<figure>
+<img src="/labs/scrapbook/pictures/then-seller.jpg" width="1280" height="720" loading="lazy" alt=""><figcaption>A market seller just before the new bodies reached the stalls.</figcaption></figure>
+</div>
+</section>
+
+<section id="mood"><time>December 21 to 22</time>
+<h2>Mood and cast</h2>
+<p class="lead">This is where the look turned. Both districts came under one sky, with one hour and one forecast, and colour began to follow the time of day.</p>
+<p>Thirteen residents were redesigned closely from illustrations, with real strand hair, pieced jackets, brocade and bandages. Six painting styles were built and tried on them.</p>
+<div class="three">
+<figure>
+<img src="/labs/scrapbook/pictures/painted203.jpg" width="1400" height="1666" loading="lazy" alt="Painted portrait of a woman with a shaggy white bob and a cream roll-neck."></figure>
+<figure>
+<img src="/labs/scrapbook/pictures/florist.jpg" width="1400" height="1666" loading="lazy" alt="Painted portrait of the robot florist: a cracked white dome, round red lenses and flowers behind its head."></figure>
+<figure>
+<img src="/labs/scrapbook/pictures/head304.jpg" width="960" height="1200" loading="lazy" alt="A red-haired resident in headphones and a patched yellow puffer jacket."></figure>
+</div>
+<div class="six">
+<img src="/labs/scrapbook/pictures/head350.jpg" width="960" height="1200" loading="lazy" alt="A man with swept-back grey hair and a full grey beard.">
+<img src="/labs/scrapbook/pictures/head107.jpg" width="960" height="1200" loading="lazy" alt="A resident with red braids, gold hoops and a green coat lined with floral brocade.">
+<img src="/labs/scrapbook/pictures/head063.jpg" width="960" height="1200" loading="lazy" alt="A bearded man under a wide green conical hat.">
+<img src="/labs/scrapbook/pictures/head203.jpg" width="960" height="1200" loading="lazy" alt="The white-haired woman as she looks in the game.">
+<img src="/labs/scrapbook/pictures/head014.jpg" width="960" height="1200" loading="lazy" alt="The rambler in the game, dark blue hair pinned up, with a turquoise collar.">
+<img src="/labs/scrapbook/pictures/head304.jpg" width="960" height="1200" loading="lazy" alt="A red-haired resident in headphones and a patched yellow puffer jacket."></div>
+<div class="choice">
+<p><b>Decision: half the crowd, a black night.</b></p>
+<p>From 480 people out at once to 240, so that a single person could be seen. Night went nearly black, with small hot pools of lamplight.</p>
+</div>
+<div class="choice">
+<p><b>Decision: paint, then no paint.</b></p>
+<p>The painted look became the default at midday on the 22nd and was switched off that evening. The styles stay in the menu for dreams and story moments. The lessons in light that came from them stayed in everything.</p>
+</div>
+</section>
+
+<section id="low"><time>December 22 to 23</time>
+<h2>Down to the Low Works</h2>
+<p>For the first time the city opened downward. Three flights of stairs drop fourteen metres to a workshop and a flooded railway. Ash carries a valve down for a pressure test, eats, and climbs back to water the high gardens. Next morning Pip and Reed take a skiff through the broken railway to the raft kitchen, where the last bowl may already be gone.</p>
+<div class="two">
+<figure>
+<img src="/labs/scrapbook/pictures/shop.jpg" width="1280" height="720" loading="lazy" alt=""><figcaption>The workshop on the way down.</figcaption></figure>
+<figure>
+<img src="/labs/scrapbook/pictures/prime.jpg" width="1280" height="720" loading="lazy" alt=""><figcaption>Testing the valve.</figcaption></figure>
+</div>
+<p>Then the painted strips of water were taken out and real water put in, with rain rings, wakes and the lights of the kitchen breaking up on it.</p>
+<div class="two">
+<figure>
+<img src="/labs/scrapbook/pictures/water0.jpg" width="1280" height="720" loading="lazy" alt=""><figcaption>Water before.</figcaption></figure>
+<figure>
+<img src="/labs/scrapbook/pictures/water1.jpg" width="1280" height="720" loading="lazy" alt=""><figcaption>Water after, from the same place.</figcaption></figure>
+</div>
+<figure><video playsinline width="1120" height="630" controls loop muted preload="none" poster="/labs/scrapbook/pictures/raft.jpg" src="/labs/scrapbook/films/canal.mp4"></video><figcaption>The flooded cuts, December 23.</figcaption></figure>
+<figure><video playsinline width="1120" height="630" controls loop muted preload="none" poster="/labs/scrapbook/pictures/shop.jpg" src="/labs/scrapbook/films/morning.mp4"></video><figcaption>Pip’s second morning at the workshop, December 23.</figcaption></figure>
+</section>
+
+<section id="living"><time>December 23</time>
+<h2>A living city</h2>
+<p class="lead">The Skywalk used to stop in mid-air. Now it arrives somewhere.</p>
+<div class="two">
+<figure>
+<img src="/labs/scrapbook/pictures/north0.jpg" width="1400" height="788" loading="lazy" alt=""><figcaption>The north end, before.</figcaption></figure>
+<figure>
+<img src="/labs/scrapbook/pictures/north1.jpg" width="1400" height="788" loading="lazy" alt=""><figcaption>After: High Homes, with 64 front doors, a tree in a light well, and a span nobody rebuilt.</figcaption></figure>
+</div>
+<p>Nobody loops past the camera any more. Everyone on the bridge leaves one door and goes in at another, for a reason they can tell you. Walls got grain, chips and rust, windows got rooms behind them, and wet boards began to hold the lamps.</p>
+<div class="two">
+<figure>
+<img src="/labs/scrapbook/pictures/rain0.jpg" width="1400" height="788" loading="lazy" alt=""><figcaption>Rain at night, before.</figcaption></figure>
+<figure>
+<img src="/labs/scrapbook/pictures/rain1.jpg" width="1400" height="788" loading="lazy" alt=""><figcaption>Rain at night, after.</figcaption></figure>
+</div>
+<p>In a separate gym, residents were given skeletons, balance and a mind that decides whether to hold on. The thirteen brought those bodies back to the city. Sixteen trolleys of six kinds replaced the single car, and every rope on the Skywalk now shows what it is for when you stand close.</p>
+<div class="three">
+<figure>
+<img src="/labs/scrapbook/pictures/yard.jpg" width="1280" height="800" loading="lazy" alt=""><figcaption>The trolley yard.</figcaption></figure>
+<figure>
+<img src="/labs/scrapbook/pictures/now-rust.jpg" width="1400" height="788" loading="lazy" alt=""><figcaption>A rusted visitor at its stop.</figcaption></figure>
+<figure>
+<img src="/labs/scrapbook/pictures/lines1.jpg" width="1280" height="800" loading="lazy" alt=""><figcaption>A stay, with its lashings and turnbuckle.</figcaption></figure>
+</div>
+<div class="choice">
+<p><b>Decision: real traffic only.</b></p>
+<p>If someone is on the bridge, they live here and are going somewhere.</p>
+</div>
+</section>
+
+<section id="sound"><time>December 23</time>
+<h2>The city plays its own music</h2>
+<p>The first score came from nowhere and lay under a wall of noise. I called it a placeholder. It was thrown out, and a rule replaced it: every sound has a place in the city, and all music is made by somebody in it.</p>
+<div class="two">
+<figure><video playsinline width="1120" height="630" controls preload="none" poster="/labs/scrapbook/pictures/now-band.jpg" src="/labs/scrapbook/films/band.mp4"></video><figcaption>The band comes down at dusk. With sound.</figcaption></figure>
+<figure><video playsinline width="1120" height="630" controls preload="none" poster="/labs/scrapbook/pictures/now-serenade.jpg" src="/labs/scrapbook/films/serenade.mp4"></video><figcaption>A serenade under the windows of High Homes. With sound.</figcaption></figure>
+</div>
+<p>Six musicians walk to work, play notes their hands really land on, and passers-by stop to listen. Everything is made by code. My answer to the second version: “i love it! Approved.”</p>
+</section>
+
+<section id="weather"><time>December 24</time>
+<h2>Weather, and the plain corners</h2>
+<p>Mist used to turn the whole picture grey, and a storm looked like rain. Now mist lies in layers that take the colour of nearby lamps, rain stops at every awning, and a storm brings its own dark sky.</p>
+<figure><video playsinline width="960" height="540" controls loop muted preload="none" poster="/labs/scrapbook/pictures/storm-court.jpg" src="/labs/scrapbook/films/storm.mp4"></video><figcaption>A storm at night, December 24.</figcaption></figure>
+<div class="two">
+<figure>
+<img src="/labs/scrapbook/pictures/mist-roofs.jpg" width="1280" height="720" loading="lazy" alt=""><figcaption>The towers standing in mist.</figcaption></figure>
+<figure>
+<img src="/labs/scrapbook/pictures/seat.jpg" width="1280" height="720" loading="lazy" alt=""><figcaption>The seat round the court tree, tiled and lit from below.</figcaption></figure>
+</div>
+<p>A survey of 25 places, by day and by night, went looking for the plainest parts of the city. The canal lost.</p>
+<div class="two">
+<figure>
+<img src="/labs/scrapbook/pictures/canal0.jpg" width="1280" height="720" loading="lazy" alt=""><figcaption>The canal houses, before.</figcaption></figure>
+<figure>
+<img src="/labs/scrapbook/pictures/canal1.jpg" width="1280" height="720" loading="lazy" alt=""><figcaption>After: four kinds of house, with balconies, shutters, washing and lamps by the doors.</figcaption></figure>
+</div>
+</section>
+
+<section id="lean"><time>December 24 to 25</time>
+<h2>The Lean</h2>
+<p class="lead">A tower came down against the canal wall, and people built a hillside of homes over it.</p>
+<p>Seven curved streets, 55 homes, a quay market and two hill cars that share one rope. Residents of its own live there, keep the stalls and ride up and down for reasons of their own. What felled the tower is left open.</p>
+<figure>
+<img src="/labs/scrapbook/pictures/lean-night.jpg" width="1100" height="618" loading="lazy" alt=""><figcaption>The fallen tower above the square, on the night it was built. The square still had boards. Cobbles came a few hours later.</figcaption></figure>
+<div class="three">
+<figure>
+<img src="/labs/scrapbook/pictures/lean-car.jpg" width="1100" height="618" loading="lazy" alt=""><figcaption>A hill car climbing to Top Street.</figcaption></figure>
+<figure>
+<img src="/labs/scrapbook/pictures/lean-day.jpg" width="1280" height="720" loading="lazy" alt=""><figcaption>The square by day, laid with cobbles.</figcaption></figure>
+<figure>
+<img src="/labs/scrapbook/pictures/lean-rain.jpg" width="900" height="506" loading="lazy" alt=""><figcaption>The square in rain.</figcaption></figure>
+</div>
+<div class="choice">
+<p><b>Decision: room to grow.</b></p>
+<p>The city had been squeezed under 256 MB, which turned out to be only the browser’s default. I raised the limit to 512 and asked to keep memory down anyway. The next day the whole city was packed from 270 to 162, with nothing removed.</p>
+</div>
+</section>
+
+<section id="falling"><time>December 24 to 25</time>
+<h2>People can fall</h2>
+<p>The living bodies from the gym were given something to act on: a rail to grab, neighbours to bump into, wind. Then came the question of what happens when the rail is not enough.</p>
+<figure>
+<img src="/labs/scrapbook/pictures/fall.jpg" width="960" height="540" loading="lazy" alt=""><figcaption>Over the edge.</figcaption></figure>
+<div class="two">
+<figure>
+<img src="/labs/scrapbook/pictures/search.jpg" width="960" height="540" loading="lazy" alt=""><figcaption>Friends go looking.</figcaption></figure>
+<figure>
+<img src="/labs/scrapbook/pictures/reunion.jpg" width="960" height="540" loading="lazy" alt=""><figcaption>They hold on when they find each other.</figcaption></figure>
+</div>
+<div class="choice">
+<p><b>Decision: people can fall, and come home afraid.</b></p>
+<p>Whoever fell comes back with more fear of heights and of the rail. Calm crossings ease it, and it never quite goes. Strangers stop to look. Friends go searching.</p>
+</div>
+</section>
+
+<section id="hands"><time>December 25 to 26</time>
+<h2>Hands, and something to do with them</h2>
+<p>Hands got joints, nails, tendons and palm lines, and ears began to let the sun through. A trial on two people was approved, and then 435 residents were rebuilt.</p>
+<div class="three">
+<figure>
+<img src="/labs/scrapbook/pictures/hand0.jpg" width="960" height="1200" loading="lazy" alt=""><figcaption>The rambler’s hand, before.</figcaption></figure>
+<figure>
+<img src="/labs/scrapbook/pictures/hand1.jpg" width="960" height="1200" loading="lazy" alt=""><figcaption>After.</figcaption></figure>
+<figure>
+<img src="/labs/scrapbook/pictures/face065.jpg" width="960" height="1200" loading="lazy" alt=""><figcaption>The apprentice, with calmer skin.</figcaption></figure>
+</div>
+<p>New hands showed up the next weak thing. Shopkeepers were staring at one far spot. So they learned to gut fish, mend lamps, weigh seed, sew, polish and stir, with goods worth selling in front of them.</p>
+<div class="three">
+<figure>
+<img src="/labs/scrapbook/pictures/work-fish.jpg" width="1600" height="900" loading="lazy" alt=""><figcaption>The fishmonger.</figcaption></figure>
+<figure>
+<img src="/labs/scrapbook/pictures/work-lamps.jpg" width="1600" height="900" loading="lazy" alt=""><figcaption>Mending lamps after dark.</figcaption></figure>
+<figure>
+<img src="/labs/scrapbook/pictures/work-dyes.jpg" width="1600" height="900" loading="lazy" alt=""><figcaption>Dye powders, and their keeper.</figcaption></figure>
+</div>
+<div class="two">
+<figure>
+<img src="/labs/scrapbook/pictures/eat.jpg" width="1600" height="900" loading="lazy" alt=""><figcaption>Lunch at a counter in the Fold.</figcaption></figure>
+<figure>
+<img src="/labs/scrapbook/pictures/robot.jpg" width="1600" height="900" loading="lazy" alt=""><figcaption>A robot made of chipped paint and metal, no longer lit like skin.</figcaption></figure>
+</div>
+<p>About a hundred people were on the Skywalk at any hour, and almost none of them ever stopped. Now a third of all crossings include a pause at the rail, and around sunset it is half.</p>
+<div class="two">
+<figure>
+<img src="/labs/scrapbook/pictures/rail.jpg" width="1280" height="720" loading="lazy" alt=""><figcaption>At the rail, late in the day.</figcaption></figure>
+<figure>
+<img src="/labs/scrapbook/pictures/railing.jpg" width="1600" height="900" loading="lazy" alt=""><figcaption>Two friends, and a car going by.</figcaption></figure>
+</div>
+<figure>
+<img src="/labs/scrapbook/pictures/longwalk.jpg" width="1280" height="720" loading="lazy" alt=""><figcaption>The busiest way in the city had no light of its own. Now a lamp hangs under every gate.</figcaption></figure>
+</section>
+
+<section id="ground"><time>December 25 to 26</time>
+<h2>The ground</h2>
+<p class="lead">Some people have only ever known the ground. Until Christmas Day, the city never showed them.</p>
+<p>Two cages on one rope drop 112 metres from the Lean, through the cloud, to a walled court. Forty-nine people live there. One gap in the cloud lets the sun in, from about nine until three, and mirrors on poles hand that light on to the streets that never get any.</p>
+<figure>
+<img src="/labs/scrapbook/pictures/ground-court.jpg" width="1600" height="900" loading="lazy" alt=""><figcaption>Late morning. The light has arrived, and so have the people.</figcaption></figure>
+<div class="three">
+<figure>
+<img src="/labs/scrapbook/pictures/ground-tree.jpg" width="1600" height="900" loading="lazy" alt=""><figcaption>Warming up under the tree.</figcaption></figure>
+<figure>
+<img src="/labs/scrapbook/pictures/ground-ochre.jpg" width="1600" height="900" loading="lazy" alt=""><figcaption>Breaking up ochre for dye.</figcaption></figure>
+<figure>
+<img src="/labs/scrapbook/pictures/ground-gate.jpg" width="1280" height="720" loading="lazy" alt=""><figcaption>A mirror lights the gate. The gate is shut, and nobody says why.</figcaption></figure>
+</div>
+<div class="two">
+<figure>
+<img src="/labs/scrapbook/pictures/ground-row.jpg" width="1280" height="720" loading="lazy" alt=""><figcaption>Hull roofs and smoke, from the highest row.</figcaption></figure>
+<figure>
+<img src="/labs/scrapbook/pictures/ground-night.jpg" width="1600" height="900" loading="lazy" alt=""><figcaption>The dye vats at night.</figcaption></figure>
+</div>
+<figure>
+<audio controls preload="none" src="/labs/scrapbook/films/vats-song.m4a"></audio><figcaption>The song of the vats. One calls, the others hum it home.</figcaption></figure>
+<p>My answer to the first corner: “I love the lore.” The cages, the song and a few other later additions are still waiting for that word.</p>
+</section>
+
+<section id="home"><time>December 26</time>
+<h2>Going home</h2>
+<p>The skiff in the Low Works learned to take passengers. You can step aboard, cross to the raft kitchen while Sedge’s broth goes over and old copper comes back, and step off again. If you are late, the boat waits.</p>
+<figure><video playsinline width="960" height="540" controls preload="none" poster="/labs/scrapbook/pictures/skiff.jpg" src="/labs/scrapbook/films/skiff.mp4"></video><figcaption>Return by water. 36 seconds, with sound.</figcaption></figure>
+<div class="reel">
+<figure><video playsinline width="720" height="1280" controls preload="none" poster="/labs/scrapbook/pictures/everrise-cover.jpg" src="/labs/scrapbook/films/everrise.mp4"></video><figcaption>Everrise · Inheritance of Sky. 32 seconds, with sound.</figcaption></figure><div>
+<p class="lead">All that rain. All that way. And you still brought flowers.</p>
+<p>The first reel made for a phone held upright. It crosses the bridge in a storm, turns round a lamp into sunlight, and meets the florist on the way home. The music was written for it, and I chose the title.</p>
+</div>
+</div>
+</section>
+
+<section id="observatory"><time>December 26</time>
+<h2>Looking inside</h2>
+<p>Early on, you could stop time and read why one resident did something. The social observatory asks the whole Fold: who trusts whom, what each of its 24 people needs, and what would change if one of them were braver. It runs on the game’s own rules, and it can never change the game.</p>
+<div class="two">
+<figure>
+<img src="/labs/scrapbook/pictures/obs-bonds.jpg" width="1600" height="900" loading="lazy" alt=""><figcaption>Who trusts whom.</figcaption></figure>
+<figure>
+<img src="/labs/scrapbook/pictures/obs-city.jpg" width="1600" height="900" loading="lazy" alt=""><figcaption>The Fold, right now.</figcaption></figure>
+</div>
+</section>
+
+<section id="now"><time>December 12 to 26</time>
+<h2>Then and now</h2>
+<div class="two">
+<figure><video playsinline width="1120" height="630" controls loop muted preload="none" poster="/labs/scrapbook/pictures/then-ferry.jpg" src="/labs/scrapbook/films/ferry-then.mp4"></video><figcaption>The Seed ferry, December 13.</figcaption></figure>
+<figure><video playsinline width="1120" height="630" controls loop muted preload="none" poster="/labs/scrapbook/pictures/now-ferry.jpg" src="/labs/scrapbook/films/ferry-now.mp4"></video><figcaption>The Seed ferry, December 24.</figcaption></figure>
+</div>
+<div class="two">
+<figure><video playsinline width="1120" height="630" controls loop muted preload="none" poster="/labs/scrapbook/pictures/then-canyon.jpg" src="/labs/scrapbook/films/skywalk.mp4"></video><figcaption>The Skywalk, December 12.</figcaption></figure>
+<figure>
+<img src="/labs/scrapbook/pictures/now-line.jpg" width="1400" height="788" loading="lazy" alt=""><figcaption>The Skywalk, December 24.</figcaption></figure>
+</div>
+<div class="two">
+<figure><video playsinline width="1120" height="630" controls loop muted preload="none" poster="/labs/scrapbook/pictures/then-together.jpg" src="/labs/scrapbook/films/together.mp4"></video><figcaption>Commuters, December 13.</figcaption></figure>
+<figure>
+<img src="/labs/scrapbook/pictures/now-morning.jpg" width="1400" height="788" loading="lazy" alt=""><figcaption>Commuters, December 24.</figcaption></figure>
+</div>
+<div class="three">
+<figure>
+<img src="/labs/scrapbook/pictures/now-dawn.jpg" width="1400" height="788" loading="lazy" alt=""><figcaption>Dawn.</figcaption></figure>
+<figure>
+<img src="/labs/scrapbook/pictures/now-doors.jpg" width="1400" height="788" loading="lazy" alt=""><figcaption>Front doors.</figcaption></figure>
+<figure>
+<img src="/labs/scrapbook/pictures/now-storm.jpg" width="1400" height="788" loading="lazy" alt=""><figcaption>Storm.</figcaption></figure>
+</div>
+<div class="three">
+<figure>
+<img src="/labs/scrapbook/pictures/now-walk.jpg" width="1400" height="788" loading="lazy" alt=""><figcaption>Late sun.</figcaption></figure>
+<figure>
+<img src="/labs/scrapbook/pictures/now-lanterns.jpg" width="1400" height="788" loading="lazy" alt=""><figcaption>Among the lanterns.</figcaption></figure>
+<figure>
+<img src="/labs/scrapbook/pictures/now-moon.jpg" width="1400" height="788" loading="lazy" alt=""><figcaption>Moon in the gap.</figcaption></figure>
+</div>
+<h3>The city on December 26</h3>
+<div class="four">
+<figure>
+<img src="/labs/scrapbook/pictures/tall-01.jpg" width="405" height="720" loading="lazy" alt=""><figcaption>The court.</figcaption></figure>
+<figure>
+<img src="/labs/scrapbook/pictures/tall-30.jpg" width="405" height="720" loading="lazy" alt=""><figcaption>Amber over the Skywalk.</figcaption></figure>
+<figure>
+<img src="/labs/scrapbook/pictures/tall-06.jpg" width="405" height="720" loading="lazy" alt=""><figcaption>The first garden.</figcaption></figure>
+<figure>
+<img src="/labs/scrapbook/pictures/tall-15.jpg" width="405" height="720" loading="lazy" alt=""><figcaption>Music under the tree.</figcaption></figure>
+<figure>
+<img src="/labs/scrapbook/pictures/tall-20.jpg" width="405" height="720" loading="lazy" alt=""><figcaption>The way into the Lean.</figcaption></figure>
+<figure>
+<img src="/labs/scrapbook/pictures/tall-21.jpg" width="405" height="720" loading="lazy" alt=""><figcaption>The Lean at night.</figcaption></figure>
+<figure>
+<img src="/labs/scrapbook/pictures/tall-13.jpg" width="405" height="720" loading="lazy" alt=""><figcaption>Bunting at sunset.</figcaption></figure>
+<figure>
+<img src="/labs/scrapbook/pictures/tall-04.jpg" width="405" height="720" loading="lazy" alt=""><figcaption>The tree, after dark.</figcaption></figure>
+</div>
+<div class="two narrow">
+<figure>
+<img src="/labs/scrapbook/pictures/reel-11.5.jpg" width="810" height="1440" loading="lazy" alt=""><figcaption>The same bend of the bridge, in a storm.</figcaption></figure>
+<figure>
+<img src="/labs/scrapbook/pictures/reel-14.5.jpg" width="810" height="1440" loading="lazy" alt=""><figcaption>And in the sun.</figcaption></figure>
+</div>
+</section>
+
+<section id="decisions">
+<h2>The big decisions</h2>
+<ul>
+<li><b>Author one place before generating many.</b> Every district began as something made by hand.</li>
+<li><b>Perfect a few people, then build the crowd from them.</b></li>
+<li><b>Fewer people, so each one reads.</b> 240 out at once, from a cast of 480.</li>
+<li><b>Copy the illustration closely.</b> Loose interpretations were sent back. Close ones were approved.</li>
+<li><b>Night is black</b>, and lamps are hot.</li>
+<li><b>Paint is for special moments</b>, not for every day.</li>
+<li><b>Everybody has a home and an errand.</b></li>
+<li><b>All music comes from someone in the city.</b></li>
+<li><b>Black lines from afar, detail up close.</b> The Skywalk keeps its desperate web of cables, mainly orange and yellow cars among them.</li>
+<li><b>Smooth beats sharp.</b> The picture is drawn a little smaller, because I saw no difference and the Skywalk then passes 60 frames a second in quiet conditions.</li>
+<li><b>Memory is a choice, not a wall.</b> The city may grow, but only on purpose.</li>
+<li><b>People can fall, and they come back.</b></li>
+<li><b>The gate stays shut.</b> Nobody says why, or what is outside.</li>
+<li><b>Watching never changes the city.</b> The observatory can read everything and touch nothing.</li></ul>
+</section>
+
+<section id="wrong">
+<h2>What went wrong, and what it taught</h2>
+<ul>
+<li><b>The Mac went down</b> shortly after a test held eight copies of the city open. One city at a time since then.</li>
+<li><b>The city drew nothing.</b> Two finished pieces of work, joined, came to 27 KB more than a browser allows. A check now measures it first.</li>
+<li><b>Milky eyes.</b> New light for skin also lit the eyeballs, on every human resident. Nobody noticed until the portraits. Always look people in the eye.</li>
+<li><b>The least painted thing in the picture</b> was the person you were looking at, because the brush faded on faces. A smaller brush worked. A fainter one did not.</li>
+<li><b>Navy coats went grey</b> whenever a face was helped by brightening the whole person. Dark cloth must stay dark.</li>
+<li><b>An invented hairstyle was credited to me.</b> I kept it, but should have been told first.</li>
+<li><b>One push would have felled anyone.</b> A body’s centre of balance was wrong by 2%. In the gym that was a few centimetres. On the Skywalk it was almost seven metres. Nobody had ever been pushed there.</li>
+<li><b>Someone who fell was thrown over twice.</b> Stepping back onto the bridge, the body felt its last knock again. Only filming it in the real game showed it.</li>
+<li><b>The first mushrooms were perfect circles.</b> I sent them back. Things that grow need uneven edges.</li>
+<li><b>Three floors were laid upside down,</b> facing the water, so from above they were smooth brown plates with no boards. A check now tests every floor.</li>
+<li><b>The mirrors lit nothing.</b> The story said they hand on the sun. For a day they were only drawn.</li></ul>
+</section>
+
+<section id="numbers">
+<h2>In numbers</h2>
+<dl>
+<dt>424</dt><dd>saved steps in fifteen days</dd>
+<dt>480</dt><dd>residents, each dressed</dd>
+<dt>64</dt><dd>front doors in High Homes</dd>
+<dt>55</dt><dd>homes on the Lean</dd>
+<dt>49</dt><dd>people living on the ground</dd>
+<dt>112</dt><dd>metres down to them</dd>
+<dt>16</dt><dd>trolleys of six kinds</dd>
+<dt>6</dt><dd>musicians</dd>
+<dt>2,676,468</dt><dd>triangles in the city itself</dd></dl>
+</section>
+    </div>
+  </article>
+  </main>
+
+  <footer class="site-footer wrap">
+    <p>Vertigo scrapbook, second edition, December 26, 2026. Pictures and films are from the game, its studio and its observatory, except the closing card of Everrise, which is an illustration made with ImageGen.</p>
+    <div class="actions">
+      <a class="button primary" href="/labs/observatory/">Read Signal in the crowd</a>
+      <a class="button secondary" href="/labs/">All of the Lab</a>
+    </div>
+  </footer>
+</body>
+</html>

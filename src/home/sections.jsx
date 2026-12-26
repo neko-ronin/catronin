@@ -169,6 +169,7 @@ export function Lab({ webgl2 }) {
           <div className="game-actions">
             <Watch {...watch('vertigo')} />
             <Unreleased />
+            <a href="/labs/scrapbook/" className="field-note">Development Scrapbook</a>
             <a href="/labs/observatory/" className="field-note">Field note: Signal in the crowd</a>
           </div>
         </div>
