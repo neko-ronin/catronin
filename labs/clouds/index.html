@@ -3,14 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="How Tumbler builds fly-through cumulus over its Sierra Nevada-inspired valley. A rendering field note and an engine-neutral porting guide.">
+  <meta name="description" content="How I build towering, fly-through cumulus for Tumbler, and what the clouds taught me along the way. A rendering field note with a porting guide.">
   <meta name="theme-color" content="#0b0c12">
   <meta property="og:title" content="Inside the clouds · Catronin Lab">
-  <meta property="og:description" content="A field note on building real-time clouds you can fly through, with a porting guide for other engines.">
+  <meta property="og:description" content="A field note on building real-time clouds big enough to live on, with a porting guide for other engines.">
   <meta property="og:image" content="https://catronin.com/labs/clouds/flight.webp">
   <link rel="canonical" href="https://catronin.com/labs/clouds/">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/src/clouds/clouds.css">
+  <style>
+    .plate, .more { grid-column: 2; }
+    .plate img { width: 100%; }
+    .plate img + img { margin-top: .25rem; }
+    .plate figcaption { padding-top: .65rem; color: var(--muted); font-size: .9rem; }
+    .plate .eyebrow { display: block; }
+    @media (max-width: 720px) { .plate, .more { grid-column: 1; } }
+    @media print { .plate { max-width: 100mm; margin-block: 8pt; } }
+  </style>
   <script type="module" src="/src/clouds/clouds.js"></script>
   <title>Inside the clouds · Catronin Lab</title>
 </head>
@@ -30,7 +39,7 @@
         <div class="hero-copy">
           <p class="eyebrow"><span class="crosshair" aria-hidden="true">✦</span> Tumbler / Rendering field note</p>
           <h1>Inside the<br> <em>clouds</em></h1>
-          <p class="deck">How we built fly-through cumulus over Tumbler’s Sierra Nevada-inspired valley, and how to make it in your own engine.</p>
+          <p class="deck">I wanted clouds big enough to build a village on, and I wanted to fly through them. Here’s how they work, and what they taught me.</p>
           <div class="actions">
             <a class="button primary" href="/labs/clouds/tumbler-clouds.md" download><span aria-hidden="true">↓</span> Download Markdown</a>
             <button class="button secondary" type="button" data-print hidden>Print / Save PDF</button>
@@ -38,15 +47,15 @@
           <noscript><p class="small">Use your browser’s Print command to save a PDF.</p></noscript>
         </div>
         <figure class="hero-figure">
-          <img src="/labs/clouds/flight.webp" width="1280" height="590" fetchpriority="high" alt="A paraglider approaches a cloud over a winding river and steep granite walls in Tumbler.">
-          <figcaption><span>Fig. 01 <span class="muted">/ In-game flight</span></span><span>North wall · 1,573 m</span></figcaption>
+          <img src="/labs/clouds/flight.webp" width="1600" height="900" fetchpriority="high" alt="A cat under a green and orange paraglider flies toward a cream-colored cumulus tower that rises out of the top of the picture. A second tower stands behind it, over golden granite ridges.">
+          <figcaption><span>Fig. 01 <span class="muted">/ In-game flight</span></span><span>Golden hour · 2,296 m</span></figcaption>
         </figure>
       </header>
 
       <div class="folio wrap">
         <nav class="contents" aria-label="On this page">
           <a href="#field"><span>01</span> The field</a>
-          <a href="#revisions"><span>02</span> The revisions</a>
+          <a href="#lessons"><span>02</span> The lessons</a>
           <a href="#port"><span>03</span> The port</a>
         </nav>
 
@@ -56,23 +65,27 @@
             <h2 id="field-title">Anatomy of a cloud</h2>
           </div>
           <div class="chapter-body">
-            <p class="lead">A Tumbler cloud is an authored volume with a procedural interior. The world places the cloud. The shader gives it a silhouette, depth, and light you can fly through.</p>
+            <p class="lead">Tumbler is a game about flying over a mountain valley, so the clouds are places as much as scenery. Each one is a box in the sky, a seed, and a function that says how thick the cloud is at any point inside. There is no surface to hit. You just go in.</p>
             <dl class="recipe">
               <div>
-                <dt><span>01</span> Shape the billows</dt>
-                <dd>Start with a wide, low ellipsoid and seven uneven lobes. Take the maximum of their signed profiles, rotate the arrangement with the cell seed, then soften the flat base and box boundary. Each cell has a center, three dimensions, and a seed. Tumbler places 16 of them in a common 980–1,600 m altitude band.</dd>
+                <dt><span>01</span> Stack the billows</dt>
+                <dd>Start with a broad body that is flat underneath. Add three uneven stacks of rounded turrets, twelve in all, and give every turret a smaller lobe on its upper side. The seed picks their sizes and positions. Then lean the crown downwind and draw the far side out into a thin trail.</dd>
               </div>
               <div>
                 <dt><span>02</span> Erode the edges</dt>
-                <dd>Pack three octaves of smooth value noise and two scales of inverted Worley noise into a repeating 48³ RGBA8 texture. Value noise roughens the body. The coarse Worley channel cuts scallops and the fine channel erodes the edges. Wind moves the noise through the anchored shape.</dd>
+                <dd>Bake one small repeating 48³ texture of soft noise and cell-shaped noise. Read it at several scales to carve lobes into the turrets, with the finest scale kept faint. The wind moves the noise through the cloud while the cloud itself stays put.</dd>
               </div>
               <div>
                 <dt><span>03</span> March through it</dt>
-                <dd>Intersect the camera ray with the box and stop it at the opaque world’s depth. Clamp entry to zero for a camera inside the cloud. March at half width and height, offset the samples with stable per-pixel jitter, and stop early when transmission is nearly zero. Composite in linear color before tone mapping.</dd>
+                <dd>Follow each camera ray through the box and add up the cloud it meets. Skip straight to the stretch where a billow could be, and stop at solid ground. Take up to 96 samples, never closer than 10 m apart, and quit early once almost no light gets through.</dd>
               </div>
               <div>
                 <dt><span>04</span> Give it light</dt>
-                <dd>Trace five expanding samples toward the sun through the coarser density. Cache direct and soft transmission in a padded 32³ lattice per cell, typically refreshed about twice per simulation second. Height-tinted ambient and a forward-scattering term give cool bases and bright backlit edges. The same field casts shadows into a separate 256² ground map.</dd>
+                <dd>Take five widening steps toward the sun to see how much cloud is in the way. That answer changes slowly, so keep it in a coarse 32³ grid per cloud and refresh it about twice a second. Two extra samples toward the sun at each point bring back the shade between one puff and the next.</dd>
+              </div>
+              <div>
+                <dt><span>05</span> Remember it</dt>
+                <dd>Draw the clouds at half width and half height, and march only a quarter of those pixels each frame. Carry the rest over from the last frame, moved to where they belong now. That’s one march for every sixteen pixels on screen.</dd>
               </div>
             </dl>
             <figure class="formula">
@@ -83,52 +96,54 @@ transmission *= 1 − a
 
 outLinear = cloudLight + transmission × sceneLinear</code></pre>
             </figure>
-            <p class="small">Distant cloud color fades toward the same clear-air sky color as the background. The Markdown guide includes the density coefficients, cache layout, and depth-clipping pseudocode.</p>
+            <p class="small">The Markdown guide has the coefficients, the light cache and the rules for reusing old pixels.</p>
           </div>
         </section>
 
-        <section class="chapter" id="revisions" aria-labelledby="revisions-title">
+        <section class="chapter" id="lessons" aria-labelledby="lessons-title">
           <div class="chapter-heading">
-            <p class="eyebrow">02 / The revisions</p>
-            <h2 id="revisions-title">What changed</h2>
+            <p class="eyebrow">02 / The lessons</p>
+            <h2 id="lessons-title">What the sky taught me</h2>
           </div>
           <div class="chapter-body">
             <ol class="history">
-              <li><h3>From painted sky to real volume</h3><p>The original sky painted broad cloud cover in 2D. The first fly-through version placed nine volumes with three smooth lobes each. Later passes widened the coverage, shaped unequal turrets and flat bases, layered the erosion, and shared the sky’s haze. The sunlight cache kept the fine detail in the view march while amortizing the coarser sun-ray work.</p></li>
-              <li><h3>Steadier edges in flight</h3><p>The view march doubled from 48 to 96 samples. This reduced visible stepping at cloud edges during flight, with a measurable GPU cost. A separate optimization skips provably empty samples above the cloud layer and preserves the positions of all occupied samples.</p></li>
+              <li><h3>A big cloud isn’t a small cloud scaled up</h3><p>My first clouds were pleasant little puffs. Stretched to three kilometers, they looked like the same puffs seen from very close. Size comes from detail: a bigger cloud needs more billows, each shallower for its size, and an edge that doesn’t blur outward as fast as the cloud grows. I also kept some small clouds around. A tower needs something to tower over.</p></li>
+              <li><h3>Vary the sizes before you sharpen the detail</h3><p>The first towers were smooth stacks, like snowmen. Sharpening the finest noise made it worse, and every cloud became a heap of identical little balls. What worked was variety: a few turrets that dominate, some that are only knobs, all nudged off center, with smaller plumes growing on larger ones.</p></li>
+              <li><h3>Put clouds where the air would make them</h3><p>I stopped placing clouds by eye and asked where this valley would grow them. Sun-facing slopes warm the air, it rises over the ridges, and the wind carries the cloud downwind of where it began. That gave me a small row along the crests in the morning, towers by late afternoon and a broken deck at twilight. Then I moved the important ones by hand, because a sky is also a composition. The twilight deck has four holes in it, left there to dive through.</p></li>
             </ol>
-            <table class="measurements">
-              <caption>Moving cloud-edge test against a 192-sample reference</caption>
-              <thead><tr><th scope="col">Cloud pass</th><th scope="col">48 samples</th><th scope="col">96 samples</th></tr></thead>
-              <tbody>
-                <tr><th scope="row">Worst opacity error <small>/ 255</small></th><td>25</td><td>5</td></tr>
-                <tr><th scope="row">Worst temporal residual <small>/ 255</small></th><td>24</td><td>4</td></tr>
-                <tr><th scope="row">Median GPU time</th><td>3.93 ms</td><td>8.91 ms</td></tr>
-              </tbody>
-            </table>
-            <p class="small">GPU timings describe the cloud pass on the test setup. Temporal residual measures the frame-to-frame difference left after accounting for motion in the reference.</p>
-            <div class="atlas-note">
-              <h3>Horizontal bands in the valley preview</h3>
-              <p>Three.js r180 applied the canvas pixel ratio to offscreen scissor coordinates that were already in atlas texels. With r187 the cloud-lighting atlas addressed its texels directly. The bands disappeared, and the atlas matched byte for byte across five render scales from 0.7 to 2. The density and all 96 view samples stayed the same. <a href="https://github.com/mrdoob/three.js/wiki/Migration-Guide#186--187">Three.js migration notes</a></p>
-            </div>
+          </div>
+          <figure class="plate">
+            <img src="/labs/clouds/morning.webp" width="1600" height="640" loading="lazy" alt="Morning: an almost empty blue sky, with a line of small clouds along the far ridge.">
+            <img src="/labs/clouds/afternoon.webp" width="1600" height="640" loading="lazy" alt="Late afternoon from the same place: cumulus towers stand along the ridge and at the edges of the view.">
+            <img src="/labs/clouds/dusk.webp" width="1600" height="640" loading="lazy" alt="Twilight from the same place: a broken layer of dark clouds with glowing pink edges over a red valley wall.">
+            <figcaption><span class="eyebrow">Fig. 02 / One valley, three skies</span> Morning, late afternoon and twilight, all looking north from the south ridge.</figcaption>
+          </figure>
+          <div class="chapter-body more">
+            <ol class="history" start="4">
+              <li><h3>Cheaper is fine. Different isn’t.</h3><p>The clouds now run 28 km out, to the horizon. To save time I gave the distant ones a shortcut and guessed their sunlight from height alone. They came out pale and flat, with none of the dark bases the near clouds have, and the eye caught it. Now they use the same light with fewer samples. At worst that cost about 0.7 ms a frame. Cut the number of samples before you change the rules.</p></li>
+              <li><h3>Spend effort by distance</h3><p>Twilight was the slowest sky, and its clouds were the thinnest. Every ray took 96 samples whether it crossed two kilometers of tower or a sliver of deck. Keeping samples at least 10 m apart gave twilight 5 to 22% more frames, and I couldn’t see the difference.</p></li>
+              <li><h3>Don’t redraw what you already know</h3><p>A cloud barely changes between two frames, so most of its pixels can be carried forward. On a fanless M2 MacBook Air, four test flights around the biggest clouds went from 22–26 frames a second to 30–33. It was the biggest cloud speedup I found, and it led straight to the next lesson.</p></li>
+              <li><h3>“Nothing here” and “I couldn’t see” are different answers</h3><p>When the glider’s wing blocks a ray, that pixel records no cloud. So does a pixel of clear sky. The first version couldn’t tell them apart. As soon as you moved, it painted a strip of sky around the wing, the tree trunks and the ridges. Now each pixel also records how far its ray got before something solid stopped it, and only pixels stopped by the same thing are reused.</p></li>
+              <li><h3>Test what the player sees</h3><p>That bug got through a careful review. The test flights had the wing hidden to keep the view clear, so there was nothing in front of the clouds to go wrong. Playing the actual game found it. Leave the clutter in your tests, because the clutter is the game.</p></li>
+            </ol>
           </div>
           <figure class="comparison" aria-labelledby="comparison-caption">
             <div class="comparison-images">
               <div class="capture before">
-                <img src="/labs/clouds/before.webp" width="1280" height="680" alt="Valley baseline, with horizontal bands of brightness across the cloud.">
-                <span aria-hidden="true">Baseline · r180</span>
+                <img src="/labs/clouds/before.webp" width="1280" height="680" loading="lazy" alt="Close crop of the wing against a grey cloud. A broken strip of sky blue runs around the wingtip and along its lower edge.">
+                <span aria-hidden="true">Sky leaking in</span>
               </div>
               <div class="capture after">
-                <img src="/labs/clouds/after.webp" width="1280" height="680" alt="Valley preview at the same viewpoint, with continuous lighting across the cloud.">
-                <span aria-hidden="true">Valley preview · r187</span>
+                <img src="/labs/clouds/after.webp" width="1280" height="680" loading="lazy" alt="The same crop after the fix. Grey cloud meets the wing cleanly along its lower edge.">
+                <span aria-hidden="true">Fixed</span>
               </div>
             </div>
             <div class="compare-controls" hidden>
-              <label for="split">Reveal baseline</label>
+              <label for="split">Reveal the leak</label>
               <input type="range" id="split" min="0" max="100" value="50" aria-describedby="comparison-caption">
               <output for="split">50%</output>
             </div>
-            <figcaption id="comparison-caption"><span class="eyebrow">Fig. 02 / Matched captures</span> Same cloud-level camera in the valley worktree, before and after the atlas fix.</figcaption>
+            <figcaption id="comparison-caption"><span class="eyebrow">Fig. 03 / A wing in motion</span> The same point in a turning flight, enlarged five times. Look along the wingtip and the lower edge. The specks around the thin lines remain: they come from drawing clouds at half size.</figcaption>
           </figure>
         </section>
 
@@ -138,14 +153,14 @@ outLinear = cloudLight + transmission × sceneLinear</code></pre>
             <h2 id="port-title">One cloud first</h2>
           </div>
           <div class="chapter-body">
-            <p class="lead">Build one cloud at a fixed seed, sun, and wind. Use your engine’s depth and color conventions. Start with the full density march and direct sun samples, then profile the camera path before deciding where to spend your sample budget.</p>
+            <p class="lead">Build one cloud and fly through it before you build a sky. Fix the seed, the sun and the wind, march every pixel, and take the sun samples directly. It will be slow. It will also be right, and you’ll need something right to compare every shortcut against.</p>
             <ol class="checklist">
-              <li>Record a fixed path from below, across the edge, through the interior, and out above. Include a ridge crossing in front of the cloud and try both low and high sun.</li>
-              <li>Compare with a higher-sample render and report median and 95th-percentile GPU time. Check for stepping, seams, depth leaks, and lighting bands at different render scales.</li>
-              <li>Add the sunlight cache, more cells, and ground shadows. Verify that projected shadows accumulate in either draw order. If cloud volumes frequently intersect, integrate overlapping density in the same ray march.</li>
+              <li>Record one camera path: from below, across the edge, through the middle and out above. Pass a ridge in front of the cloud, keep your player in view, and try both high and low sun.</li>
+              <li>Add one shortcut at a time: the light cache, then sample spacing, then reuse between frames. Compare each with the slow version, still and moving, and write down median and 95th-percentile frame times.</li>
+              <li>Only then add more clouds, the distant ones and their shadows on the ground. Check that two overlapping shadows darken each other in either draw order. Mine still don’t always.</li>
             </ol>
-            <p class="small">For a coding agent, hand over the Markdown, a reference capture, the target renderer’s depth and color conventions, and one fixed camera route. Ask for that fly-through and its timings as the first deliverable.</p>
-            <p class="small">For more on production cloud authoring and fly-through rendering, see <a href="https://www.guerrilla-games.com/read/nubis-authoring-real-time-volumetric-cloudscapes-with-the-decima-engine">Guerrilla’s Nubis authoring talk</a> and <a href="https://www.guerrilla-games.com/read/nubis-cubed">Nubis³</a>.</p>
+            <p class="small">Working with a coding agent? Hand over the Markdown, a reference capture, your renderer’s depth and color conventions, and one fixed camera route. Ask for that single fly-through and its timings first.</p>
+            <p class="small">The broad idea of a simple shape eroded by noise comes from Guerrilla’s Nubis work. Their <a href="https://www.guerrilla-games.com/read/nubis-authoring-real-time-volumetric-cloudscapes-with-the-decima-engine">authoring talk</a> and <a href="https://www.guerrilla-games.com/read/nubis-cubed">Nubis³</a> go much further.</p>
           </div>
         </section>
       </div>

@@ -2,65 +2,121 @@
 
 [Illustrated field note and print layout](https://catronin.com/labs/clouds/)
 
-Tumbler renders hand-placed, procedural cloud volumes in WebGL 2. Each cloud is an axis-aligned box with a world-space center, three dimensions in meters, and a seed. The box bounds the work. A density function inside it supplies the visible silhouette, including when the camera flies through it. For a first port, build one cloud with a fixed seed, sun, and wind. Add more cells once the same shader works from below, at the edge, inside, and above.
+I wanted clouds big enough to build a village on, and I wanted to fly through them. Tumbler draws them in WebGL 2 as procedural volumes. Each cloud is an axis-aligned box with a world-space center, three dimensions in meters and a seed. The box bounds the work. A density function inside it makes the shape, from outside or from within.
+
+For a first port, build one cloud with a fixed seed, sun and wind. Add more once the same shader works from below, at the edge, inside and above.
 
 ## Build one convincing cloud
 
-1. Normalize the sample position within the cell. Start with a wide, low ellipsoid, add two unequal main turrets, and surround them with five smaller billows. Take the maximum of the eight signed ellipsoid profiles. Rotate the arrangement horizontally and vary turret heights with the seed. Multiply the final density by a smooth mask at the base and a fade at the box boundary.
-2. Bake one repeating 48 × 48 × 48 RGBA8 texture. Pack smooth value noise at three frequencies into R and inverted Worley noise at two frequencies into G and B. In Tumbler the value octaves have 4, 8, and 16 lattice cells per tile with weights 0.58, 0.28, and 0.14. The Worley channels use 6 and 12 cells. Sample with linear filtering and repeat wrap. The red channel roughens the profile, the green channel cuts broad scallops, and the blue channel erodes finer detail at a higher sample frequency. Scroll the noise coordinates with horizontal wind. The larger billow shape stays anchored in the cell.
-3. Render the opaque world and retain its depth. Intersect a camera ray with the cell. Clamp the entry to zero if the camera is inside and cap the exit at the opaque scene along that ray. Use the target engine’s depth convention to reconstruct that distance. Tumbler uses proxy box back faces to limit pixel coverage, then marches the interval in a target at half width and half height. It offsets the samples with a stable per-pixel jitter and exits when very little light can pass through.
-4. At each occupied sample, use the same density function toward the sun. Start with five expanding midpoint samples of the coarser field to estimate sunlight optical depth. Use exponential transmission for the direct sun and a second, softer transmission term to fill shadows. Add altitude-dependent ambient light and a small forward-scattering lobe to brighten the sun-facing rim in backlit views. Keep the view ray on the detailed density field.
-5. Accumulate cloud light and transmission front to back. Composite into linear scene color before tone mapping. Fade distant clouds toward the clear-air sky color evaluated in the same view direction. Apply display encoding after compositing.
+### 1. Stack the billows
+
+Work in units of the cell’s mean width, so billows stay round however tall the box is.
+
+- Begin with a broad body whose widest part sits just above the base. Cutting it there leaves the cloud flat underneath.
+- Add three unequal stacks of turrets, with 6, 4 and 2 in them. The tallest nearly reaches the top of the cell. The seed varies the height and bearing of the other two.
+- Step each turret off its stack’s axis and spread the radii widely, so some dominate and others are knobs.
+- Give each turret one smaller lobe on its upper side, leaning outward.
+- Take the maximum of all 25 signed profiles.
+- Shift the crown downwind by about 0.06 cell widths, and stretch the downwind side into a thinner trail.
+
+Compute the billow positions once from the seed and share them with the view, light and shadow shaders. All three must march the same cloud.
+
+### 2. Erode the edges
+
+Bake one repeating 48 × 48 × 48 RGBA8 texture. Put smooth value noise in red (4, 8 and 16 lattice cells per tile, weighted 0.58, 0.28 and 0.14). Put inverted Worley noise in green (6 cells) and blue (12 cells). Use linear filtering and repeat wrap. Scroll the coordinates with the wind and leave the billows anchored.
+
+```text
+shape += gain * (0.82 * (value(q) - 0.5) - 0.30 * (1 - coarse(q)))
+shape -= gain * 0.18 * (1 - coarse(0.43 * q))   // larger lobes
+shape -= gain * 0.12 * (1 - coarse(1.6 * q))    // smaller lobes
+shape -= gain * 0.10 * (1 - fine(2.7 * q)) * fray   // strongest low down and in the trail
+shape *= 1.5 * frequency / 1.15                 // stops the soft edge widening as fast as the cloud
+density = smoothstep(-0.09, 0.14 - 0.11 * heightInCell, shape) * edgeMasks
+```
+
+Here `frequency = 1.15 * clamp(sqrt(width / 750 m), 1, 1.9)` and `gain = sqrt(1.15 / frequency)`. Wider clouds get more billows, each shallower for its size. This is what makes a large cloud read as large. The narrowing ramp gives crowns a harder edge than bases.
+
+### 3. March through it
+
+1. Render the opaque world and keep its depth.
+2. Intersect the camera ray with the cell. Clamp the entry to zero for a camera inside, and stop at the opaque world along that ray.
+3. Narrow the interval to where the ray crosses a billow’s reach. In a tall cell most of the box is empty.
+4. Choose the sample count from the length that is left: at least 10 m between samples and at most 96 of them. Offset them with a stable per-pixel jitter.
+5. Accumulate front to back and stop when almost nothing gets through. Fade density over the last 90 m before terrain so a base meets a ridge softly.
+6. Composite in linear color before tone mapping. Fade distant clouds toward the clear-sky color in the same direction.
 
 ```text
 entry, exit = intersect(ray, cell)
 entry = max(entry, 0)
 exit = min(exit, distanceToOpaqueWorldAlongRay)
+entry, exit = narrowToBillows(ray, entry, exit)
 if exit <= entry: skip
 
+n = clamp(ceil((exit - entry) / 10 m), 1, 96)
+ds = (exit - entry) / n
 T = 1
 C = 0
-ds = (exit - entry) / viewSamples
-for i in 0 .. viewSamples - 1:
+for i in 0 .. n - 1:
     p = ray.origin + ray.direction * (entry + (i + pixelJitter) * ds)
-    a = 1 - exp(-extinction * density(p) * ds)
+    a = 1 - exp(-0.014 * density(p) * ds)
     C += T * a * litCloudColor(p)
     T *= 1 - a
     if T < 0.012: break
 outLinear = C + T * opaqueSceneLinear
 ```
 
-For Tumbler’s density curve, add `0.82 × (value - 0.5)` to the ellipsoid profile, subtract `0.30 × (1 - coarseWorley)` and `0.26 × (1 - fineWorley)`, then apply `smoothstep(-0.09, 0.14, profile)` and the two boundary masks. The fine Worley channel is sampled at 2.7 times the base frequency. The light cache omits that fine erosion. Tumbler uses an extinction coefficient of 0.014 in this meter-based field. The loop illustrates one cell. If cells frequently intersect in another game, integrate their densities in a common ray march or explicitly handle the overlap. Tumbler’s separate transparent proxies approximate compositing between cells.
+The loop draws one cell. Tumbler blends separate cells as transparent boxes, which only approximates clouds that overlap. If yours overlap often, integrate them in one march.
 
-## Scale it up
+### 4. Give it light
 
-- **Cache sun transmission.** Tumbler evaluates the coarser density along the sun ray into a 32 × 32 × 32 lattice per cell. It stores two transmission terms in a padded 2D slice atlas, with bilinear filtering within each slice and interpolation between slices. It refreshes about twice per simulation second and when the sun or wind changes. Native 3D storage works too. Keep detailed density in the view march so the cache only softens the light.
-- **Give clouds a presence on the ground.** Tumbler projects each cell’s bounds along the sun and ray-marches the same density from terrain receivers into a separate 256 × 256 world-space transmission map. The terrain and objects use it to dim direct sun while keeping ambient light. Verify that overlapping shadows accumulate independently of draw order. Tumbler’s older ground-shadow implementation can lose overlap because of scissored clears.
-- **Profile a moving camera before reducing view samples.** Start with a fixed budget and compare it with a higher-sample reference. Tumbler uses 96 view samples and a conservative empty-space skip from above. The skip only removes sample indices that provably have zero density. It preserves every occupied sample position. Derive a fresh bound if the density function changes.
+- **Sunlight.** Take five samples toward the sun, each step 2.2 times longer than the last, starting at 10 m or 1/62 of the cell height, whichever is larger. Leave out the finest noise. Store `exp(-0.028 * depth)` for direct light and `exp(-0.006 * depth)` for light that has scattered through. Use the first plus 0.2 of the second.
+- **Relief.** Sample density once more a short way toward the sun, then again 3.5 times farther. The first lets one billow shade its neighbor. The second makes deep creases between plumes.
+- **Sky light.** Make the shade cooler and darker toward the base and inside creases, and brighter in thin outer cloud. Warm it when the sun is low.
+- **Rim.** Add a small forward-scattering lobe so edges glow when you look toward the sun.
 
-## What improved in Tumbler
+## Make it fast
 
-| Stage | Change |
-| --- | --- |
-| Painted sky to fly-through clouds | A flat sky layer gave way to nine bounded volumes that a flight camera could enter. The current world has 16 authored cells, with a common altitude band of 980 to 1,600 m. |
-| Shape and light | The first volume shape used three smooth lobes. The later shape added the broad base, unequal turrets, two scales of erosion, more sun samples, and the same clear-air haze as the sky. A low-resolution light cache then took the sun-ray work out of the high-detail view march. |
-| Motion | The view march went from 48 to 96 samples. In the recorded moving cloud-edge test, the worst opacity error against a 192-sample reference fell from 25 to 5 levels out of 255. The worst temporal residual fell from 24 to 4. Median cloud-pass GPU time at that edge rose from 3.93 to 8.91 ms on the test setup. |
-| Valley preview | The move from Three.js r180 to r187 fixed horizontal lighting bands caused by applying the canvas pixel ratio to a scissor rectangle expressed in offscreen atlas texels. With cloud time pinned, the atlas matched byte for byte across five tested scales from 0.7 to 2. The density and 96 view samples stayed the same. [Three.js migration guide](https://github.com/mrdoob/three.js/wiki/Migration-Guide#186--187) |
+Keep the slow, complete march as a switch. Every shortcut below was judged against it.
+
+**Cache the sunlight.** It changes slowly, so store both light terms in a 32 × 32 × 32 grid per cloud and refresh it about twice per simulation second, or when the sun or wind changes. Tumbler packs the grid into a padded 2D atlas. A native 3D texture works too. Keep full detail in the view march.
+
+**March a quarter of the pixels.** Tumbler draws clouds at half width and half height, then marches one pixel of every 2 × 2 block each frame and carries the other three forward.
+
+- Shift the projection so each marched pixel uses exactly the ray, depth and jitter it would have had in the full march. A still view then settles to nearly the same picture.
+- Store the cloud’s distance, weighted by how much each sample covers. Use it to find where a pixel was last frame.
+- Store the distance to the solid that ended each ray. Reuse a pixel, old or new, only if it met the same solid. Tumbler allows 20% plus 2 m.
+- While the view moves, hold old colors within the range of their fresh neighbors so edges don’t trail. Don’t do this when the view is still, because it softens detail.
+- March every pixel after a teleport.
+- Keep camera translation out of the matrices. With a near plane at 0.15 m and a far plane at 60 km, 32-bit floats lose enough precision to make carried pixels drift. Use the view rotation and add the eye’s movement separately.
+
+On a fanless M2 MacBook Air at 1440 × 900, four test flights around the largest clouds went from 22–26 to 30–33 frames per second.
+
+**Draw distant clouds with fewer samples and the same light.** Beyond 6.5 km Tumbler uses at most 40 samples and no cache, and computes the sunlight directly.
+
+## Build a sky
+
+- **Follow the air.** Sun-facing slopes start thermals, rising air meets over ridges, and wind carries clouds downwind of their source. Snow reflects sunlight and starts fewer.
+- **Use a long tail of sizes.** Many small clouds, a few very large ones. The small ones give the large ones scale.
+- **Give each time of day its own sky.** Tumbler has small rows along the crests in the morning, towers in the late afternoon and a broken deck at twilight.
+- **Match the clouds to the game.** The cloud base sits at the top of the thermals, so a good climb takes you to the clouds.
+- **Then compose.** Move the important clouds by hand for the places players stop to look.
+- **Shade the ground.** March the same density from the terrain toward the sun into a 256 × 256 map, and dim only direct sunlight with it. Make sure overlapping shadows multiply. Tumbler still has a bug here: clearing each cloud’s rectangle before drawing it can erase the shadow underneath.
+
+## Lessons
+
+1. **A big cloud isn’t a small cloud scaled up.** Size comes from more, shallower billows and an edge that widens slower than the cloud.
+2. **Vary the sizes before you sharpen the detail.** Sharpening the finest noise turned every cloud into a heap of identical balls.
+3. **Put clouds where the air would make them,** then move the important ones by hand.
+4. **Cheaper is fine. Different isn’t.** Guessing sunlight from height left distant clouds pale and flat. Fewer samples of the real light fixed it for about 0.7 ms at worst.
+5. **Spend effort by distance.** Spacing samples at least 10 m apart gave the thin twilight deck 5 to 22% more frames with no visible change.
+6. **“Nothing here” and “I couldn’t see” are different answers.** A ray blocked by a wing records no cloud, just like clear sky. Reusing those pixels painted strips of sky around everything in front of the clouds.
+7. **Test what the player sees.** The test flights had hidden the wing, so they missed that bug.
+8. **Ask what else ignores depth.** Glass, smoke and glowing effects often write none, so clouds behind them get painted on top. Draw them in their own layer after the clouds, and use the stored cloud distance to let nearer clouds cover them.
 
 ## Review in motion
 
-Record the same camera path below, grazing the edge, inside, and above. Include a ridgeline crossing, a warm low sun, and a high sun. Compare fixed-seed captures to the higher-sample reference. Look for stepping at the edge, depth leaks at silhouettes, seams in the repeating field, lighting bands as render scale changes, and abrupt cache refreshes. Measure GPU median and 95th-percentile time for the cloud pass and cache updates separately. Test projected shadow overlaps in both draw orders.
+Record the same camera path below, grazing the edge, inside and above. Pass a ridge, a tree and the player’s own character in front of the clouds. Try a low, warm sun and a high one. Compare with the full march, both still and moving. Look for stepping, strips of sky around nearby objects, trailing edges, seams in the noise and sudden changes when the light refreshes. Report median and 95th-percentile frame times.
 
-For a coding agent, give it this brief, a Tumbler reference capture, the target renderer’s depth and color conventions, and one fixed camera route. Ask it to return the first fly-through with GPU timings and a higher-sample comparison before adding the rest of the sky.
+For a coding agent, provide this guide, a reference capture, your renderer’s depth and color conventions, and one fixed camera route. Ask for the first fly-through, its timings and a comparison with a higher-sample render before adding the rest of the sky.
 
-For comparison with other production approaches, see [Guerrilla’s Nubis authoring talk](https://www.guerrilla-games.com/read/nubis-authoring-real-time-volumetric-cloudscapes-with-the-decima-engine) and [Nubis³](https://www.guerrilla-games.com/read/nubis-cubed).
-
-## Tumbler source map
-
-- `shared/world/worldmap.json` under `atmosphere` holds the authored cells.
-- `client/web/src3d/cloud-field.js` defines the procedural noise, density, and sun sampling.
-- `client/web/src3d/clouds.js` renders the volume, performs depth clipping, and composites it.
-- `client/web/src3d/cloud-lighting.js` caches sun transmission through the volume.
-- `client/web/src3d/cloud-shadows.js` and `cloud-shadow-field.js` handle ground transmission and bounds.
-- `client/web/src3d/atmosphere-sky.js` supplies clear-air color and haze.
-- `docs/reviews/web-sky-clouds-2026-10-20.md`, `cloud-regression-2026-10-24.md`, `cloud-performance-2026-10-24.md`, and `valley-geometry-fixes-2026-11-09.md` record the changes and measurements.
+The broad approach of eroding a simple shape with noise comes from Guerrilla’s Nubis work. See the [Nubis authoring talk](https://www.guerrilla-games.com/read/nubis-authoring-real-time-volumetric-cloudscapes-with-the-decima-engine) and [Nubis³](https://www.guerrilla-games.com/read/nubis-cubed).
