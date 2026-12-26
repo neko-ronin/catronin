@@ -6,9 +6,7 @@ import { mountStudio } from './studio.js'
 const PRINTS = [
   { slug: 'bloom-orb', name: 'Bloom', note: 'Thin-film ribbons wrapped around a clear orb.', w: 960, h: 638, at: '1 / span 7' },
   { slug: 'audio-reactive-beach-boys', name: 'Beach Boys', note: 'Visuals that move with a Beach Boys track.', w: 630, h: 720, at: '9 / span 4', drop: 9 },
-  { slug: 'vesper', name: 'Vesper', note: 'Teal rings and sparks that rise and fall with the music.', w: 658, h: 460, at: '1 / span 5', drop: 5 },
-  { slug: 'coral-reliquary', name: 'Coral reliquary', note: 'A glass dodecahedron holding something that looks alive.', w: 960, h: 598, at: '6 / span 7' },
-  { slug: 'struck-glass', name: 'Struck glass', note: 'Ribs of light that flare on the beat.', w: 658, h: 460, at: '4 / span 6' },
+  { slug: 'coral-reliquary', name: 'Coral reliquary', note: 'A glass dodecahedron holding something that looks alive.', w: 960, h: 598, at: '3 / span 7' },
 ].map((p) => ({ ...p, poster: `/work/${p.slug}.webp`, src: `/work/${p.slug}.mp4` }))
 
 const trailer = (slug, name, w, h, alt) => ({ name, w, h, alt, poster: `/play/${slug}.webp`, src: `/play/${slug}.mp4` })
