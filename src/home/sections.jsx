@@ -146,7 +146,7 @@ export function Lab({ webgl2 }) {
         <div className="game-info">
           <Name>Tumbler</Name>
           <div>
-            <p className="text-sm"><strong>0.23.0 Dec 20 2026</strong> - Speedflying courses.</p>
+            <p className="text-sm"><strong>0.32.0 Dec 25 2026</strong> - Speedflying courses.</p>
             <p className="mt-3 text-lg text-muted">
               It eats up RAM, like it's a game or something. You might freeze up from OOM error. It's a chill little space, not a lot of game in it yet.
             </p>
