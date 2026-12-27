@@ -17,8 +17,8 @@ const TRAILERS = {
 }
 const MUTIES = [
   { file: 'mutie-lineup', name: 'The line-up', w: 1280, h: 633, alt: 'Character select: Puke Face stands in front of the other seven playable characters in a city garden.' },
-  { file: 'mutie-host', name: 'Host', w: 1000, h: 495, alt: 'Host, a man with red and violet blown glass bursting out of his head, shoulders and arms.' },
-  { file: 'mutie-vesper', name: 'Vesper', w: 1000, h: 495, alt: 'Vesper, in a long black lace dress, stands on a rooftop garden above a city of pagodas and towers.' },
+  { file: 'mutie-charge', name: 'The charge', w: 1280, h: 720, alt: 'A giant armoured robot strides down a city street behind a swarm of small crab-like machines, with the playable characters leaping and firing powers around it.' },
+  { file: 'mutie-flight', name: 'Vesper', w: 1280, h: 1016, alt: 'Vesper, in a long black lace dress, hovers above the city rooftops while a burst of light goes off against a giant robot in the street below.' },
 ].map((m) => ({ ...m, poster: `/play/${m.file}.webp` }))
 
 // Muted footage that plays only while it is on screen. Reduced-motion and

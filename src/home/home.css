@@ -474,6 +474,15 @@
   display: grid;
   gap: 0.75rem;
 }
+/* Stills come in different shapes; the wall crops them alike, the viewer shows them whole. */
+.mutie-stills img {
+  aspect-ratio: 1280 / 633;
+  object-fit: cover;
+  object-position: 50% 31%;
+}
+.mutie-stills > :nth-child(2) img {
+  object-position: top;
+}
 @media (min-width: 900px) {
   .game {
     gap: 2.5rem;
@@ -507,7 +516,6 @@
   }
   .mutie-stills img {
     height: 100%;
-    object-fit: cover;
   }
   .game--mittenmoor .game-name {
     font-size: clamp(3rem, 5.6vw, 5rem);
