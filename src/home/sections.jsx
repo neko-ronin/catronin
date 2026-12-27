@@ -11,7 +11,7 @@ const PRINTS = [
 
 const trailer = (slug, name, w, h, alt) => ({ name, w, h, alt, poster: `/play/${slug}.webp`, src: `/play/${slug}.mp4` })
 const TRAILERS = {
-  tumbler: trailer('tumbler', 'Tumbler', 1920, 1080, 'Cat Ronin and four friends ride unicycles along a high wire over a mountain lake.'),
+  tumbler: trailer('tumbler', 'Tumbler', 1280, 720, 'Cat Ronin and four friends ride unicycles along a high wire over a mountain lake.'),
   vertigo: trailer('vertigo', 'Vertigo', 720, 1280, 'A robot in a red knitted apron carries flowers along a boardwalk at dusk, neighbours on either side.'),
   mittenmoor: trailer('mittenmoor', 'Mittenmoor', 1280, 720, 'A needle-felted tabby kitten sits on a board of stitched felt tiles among other kittens.'),
 }
