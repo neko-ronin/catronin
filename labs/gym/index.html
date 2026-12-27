@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A four-minute film from the gym where Vertigo’s residents learn to stumble, catch themselves and say no.">
+  <meta name="theme-color" content="#0b0c12">
+  <meta property="og:title" content="Nobody animated this fall · Catronin Lab">
+  <meta property="og:description" content="A four-minute film from the gym where Vertigo’s residents learn to stumble, catch themselves and say no.">
+  <meta property="og:image" content="https://catronin.com/labs/gym/gym.webp">
+  <link rel="canonical" href="https://catronin.com/labs/gym/">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/src/clouds/clouds.css">
+  <style>
+    .film-hero { display: block; padding-block: clamp(1.8rem, 4vw, 3.2rem); }
+    .film-hero h1 { font-size: clamp(3.2rem, 7.4vw, 7.4rem); margin-block: .8rem 1rem; }
+    .film-hero .deck { max-width: 46ch; }
+    .film { margin-top: 1.8rem; }
+    .film video { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; background: #070b12; border: 1px solid var(--line); }
+    .film figcaption, .dare figcaption { padding-top: .65rem; color: var(--muted); font-size: .9rem; }
+    .dare svg { display: block; width: 100%; height: auto; background: linear-gradient(#101b24, #15313a); }
+    .dare text { fill: #b9c4c4; font: 15px "Familjen Grotesk", system-ui, sans-serif; }
+    .dare .name { fill: #f2e4cb; font-size: 19px; font-weight: 650; }
+    .dare .value { fill: #f2e4cb; font-weight: 650; }
+    .tower { fill: #7cc4cf; opacity: .045; }
+    .rail, .post, .deck, .wire { fill: none; }
+    .rail { stroke: #e2a92c; stroke-width: 5; }
+    .post { stroke: #070b12; stroke-width: 4; opacity: .6; }
+    .deck { stroke: #a4562c; stroke-width: 5; }
+    .wire { stroke: var(--lamp); stroke-width: 2; }
+    .lamp circle { fill: var(--lamp); stroke: #101b24; stroke-width: 2; }
+    .lamp .hit { fill: transparent; stroke: none; }
+    .lamp:hover circle:last-child { stroke: #f2e4cb; }
+    .apprentice { --lamp: #22a9bb; }
+    .florist { --lamp: #ef6a45; }
+    .dare details { margin-top: .8rem; font-size: .92rem; }
+    .dare summary { cursor: pointer; color: var(--cool); }
+    .dare table { margin-top: .6rem; }
+    @media (max-width: 720px) {
+      .dare text { font-size: 23px; }
+      .dare .name { font-size: 27px; }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .waiting .wire { stroke-dasharray: 1; stroke-dashoffset: 1; }
+      .waiting .lamp { opacity: 0; }
+      .playing .wire { stroke-dasharray: 1; animation: draw 3s linear both; }
+      .playing .lamp { animation: light .35s calc(var(--i) * .3s) ease-out both; }
+      @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+      @keyframes light { from { opacity: 0; } to { opacity: 1; } }
+    }
+  </style>
+  <title>Nobody animated this fall · Catronin Lab</title>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to article</a>
+  <header class="site-header wrap">
+    <a class="brand" href="/" aria-label="Catronin home">Catronin<span>.</span></a>
+    <nav aria-label="Site">
+      <a href="/labs/">Lab</a>
+    </nav>
+  </header>
+
+  <main id="content">
+    <article>
+      <header class="hero film-hero wrap">
+        <p class="eyebrow"><span class="crosshair" aria-hidden="true">✦</span> Vertigo / Animation field note</p>
+        <h1>Nobody animated <em>this fall</em></h1>
+        <p class="deck">Before people in Vertigo get a body that can stumble, I try it out on two of them in a gym hung over the canyon. Here is what works, and what still breaks.</p>
+        <figure class="film">
+          <video controls playsinline preload="none" width="1280" height="720" poster="/labs/gym/gym.webp" src="/labs/gym/gym.mp4" aria-label="The living animation gym, a captioned film"></video>
+          <figcaption>The living animation gym. 3 min 51 s, captioned, with music by the city’s own band.</figcaption>
+        </figure>
+      </header>
+
+      <div class="folio wrap">
+        <section class="chapter" aria-labelledby="dare-heading">
+          <div class="chapter-heading">
+            <p class="eyebrow">Not in the film</p>
+            <h2 id="dare-heading">Why the apprentice never learns</h2>
+          </div>
+          <div class="chapter-body">
+            <p class="lead">In the film, the florist looks at the wire and says no. The apprentice says yes 14 times and slips 14 times. Both are using the same sum.</p>
+            <p>Fun and the dare push the score up, and doubt pulls it down. Each slip adds doubt, more of it for the timid florist. But doubt has a ceiling, and the apprentice likes danger so much that even total doubt can’t outweigh a dare.</p>
+            <figure class="dare">
+            <svg viewBox="0 0 720 462" role="img" aria-labelledby="dare-title dare-desc">
+              <title id="dare-title">Willingness to run the wire after each slip</title>
+              <desc id="dare-desc">The apprentice starts at 1.06 and settles at 0.48, still above the 0.42 needed for a yes. The florist starts at 0.38 and settles at 0.19, below it.</desc>
+              <path class="tower" d="M0 400V150H54V400ZM92 400V60H176V400ZM214 400V190H270V400ZM352 400V20H452V400ZM498 400V120H560V400ZM604 400V0H690V400Z"/>
+              <path class="post" d="M29 281.2V400M153 281.2V400M277 281.2V400M401 281.2V400M525 281.2V400M649 281.2V400"/>
+              <path class="deck" d="M0 402H720"/>
+              <path class="rail" d="M0 281.2H720"/>
+              <text class="note" x="60" y="267.2">Above the rail: yes</text>
+              <text class="note" x="200" y="308.2">Below: they hesitate</text>
+              <g class="apprentice">
+                <path class="wire" pathLength="1" d="M60 62.2Q91 85.3 122 94.5Q153 117.8 184 127.2Q215 150.5 246 159.8Q277 183.2 308 192.5Q339 215.7 370 224.8Q401 248.1 432 257.4Q463 266.4 494 261.5Q525 268.5 556 261.5Q587 268.5 618 261.5Q649 268.5 680 261.5"/>
+                <g class="lamp" style="--i:0"><title>Apprentice, 0 slips: 1.06, yes</title><circle class="hit" cx="60" cy="62.2" r="16"/><circle cx="60" cy="62.2" r="5.5"/></g>
+                <g class="lamp" style="--i:1"><title>Apprentice, 1 slip: 0.97, yes</title><circle class="hit" cx="122" cy="94.5" r="16"/><circle cx="122" cy="94.5" r="5.5"/></g>
+                <g class="lamp" style="--i:2"><title>Apprentice, 2 slips: 0.87, yes</title><circle class="hit" cx="184" cy="127.2" r="16"/><circle cx="184" cy="127.2" r="5.5"/></g>
+                <g class="lamp" style="--i:3"><title>Apprentice, 3 slips: 0.78, yes</title><circle class="hit" cx="246" cy="159.8" r="16"/><circle cx="246" cy="159.8" r="5.5"/></g>
+                <g class="lamp" style="--i:4"><title>Apprentice, 4 slips: 0.68, yes</title><circle class="hit" cx="308" cy="192.5" r="16"/><circle cx="308" cy="192.5" r="5.5"/></g>
+                <g class="lamp" style="--i:5"><title>Apprentice, 5 slips: 0.59, yes</title><circle class="hit" cx="370" cy="224.8" r="16"/><circle cx="370" cy="224.8" r="5.5"/></g>
+                <g class="lamp" style="--i:6"><title>Apprentice, 6 slips: 0.49, yes</title><circle class="hit" cx="432" cy="257.4" r="16"/><circle cx="432" cy="257.4" r="5.5"/></g>
+                <g class="lamp" style="--i:7"><title>Apprentice, 7 slips: 0.48, yes</title><circle class="hit" cx="494" cy="261.5" r="16"/><circle cx="494" cy="261.5" r="5.5"/></g>
+                <g class="lamp" style="--i:8"><title>Apprentice, 8 slips: 0.48, yes</title><circle class="hit" cx="556" cy="261.5" r="16"/><circle cx="556" cy="261.5" r="5.5"/></g>
+                <g class="lamp" style="--i:9"><title>Apprentice, 9 slips: 0.48, yes</title><circle class="hit" cx="618" cy="261.5" r="16"/><circle cx="618" cy="261.5" r="5.5"/></g>
+                <g class="lamp" style="--i:10"><title>Apprentice, 10 slips: 0.48, yes</title><circle class="hit" cx="680" cy="261.5" r="16"/><circle cx="680" cy="261.5" r="5.5"/></g>
+              </g>
+              <g class="florist">
+                <path class="wire" pathLength="1" d="M60 293.4Q91 326.9 122 346.5Q153 359.2 184 358.0Q215 365.0 246 358.0Q277 365.0 308 358.0Q339 365.0 370 358.0Q401 365.0 432 358.0Q463 365.0 494 358.0Q525 365.0 556 358.0Q587 365.0 618 358.0Q649 365.0 680 358.0"/>
+                <g class="lamp" style="--i:0"><title>Florist, 0 slips: 0.38, hesitates</title><circle class="hit" cx="60" cy="293.4" r="16"/><circle cx="60" cy="293.4" r="5.5"/></g>
+                <g class="lamp" style="--i:1"><title>Florist, 1 slip: 0.23, hesitates</title><circle class="hit" cx="122" cy="346.5" r="16"/><circle cx="122" cy="346.5" r="5.5"/></g>
+                <g class="lamp" style="--i:2"><title>Florist, 2 slips: 0.19, hesitates</title><circle class="hit" cx="184" cy="358.0" r="16"/><circle cx="184" cy="358.0" r="5.5"/></g>
+                <g class="lamp" style="--i:3"><title>Florist, 3 slips: 0.19, hesitates</title><circle class="hit" cx="246" cy="358.0" r="16"/><circle cx="246" cy="358.0" r="5.5"/></g>
+                <g class="lamp" style="--i:4"><title>Florist, 4 slips: 0.19, hesitates</title><circle class="hit" cx="308" cy="358.0" r="16"/><circle cx="308" cy="358.0" r="5.5"/></g>
+                <g class="lamp" style="--i:5"><title>Florist, 5 slips: 0.19, hesitates</title><circle class="hit" cx="370" cy="358.0" r="16"/><circle cx="370" cy="358.0" r="5.5"/></g>
+                <g class="lamp" style="--i:6"><title>Florist, 6 slips: 0.19, hesitates</title><circle class="hit" cx="432" cy="358.0" r="16"/><circle cx="432" cy="358.0" r="5.5"/></g>
+                <g class="lamp" style="--i:7"><title>Florist, 7 slips: 0.19, hesitates</title><circle class="hit" cx="494" cy="358.0" r="16"/><circle cx="494" cy="358.0" r="5.5"/></g>
+                <g class="lamp" style="--i:8"><title>Florist, 8 slips: 0.19, hesitates</title><circle class="hit" cx="556" cy="358.0" r="16"/><circle cx="556" cy="358.0" r="5.5"/></g>
+                <g class="lamp" style="--i:9"><title>Florist, 9 slips: 0.19, hesitates</title><circle class="hit" cx="618" cy="358.0" r="16"/><circle cx="618" cy="358.0" r="5.5"/></g>
+                <g class="lamp" style="--i:10"><title>Florist, 10 slips: 0.19, hesitates</title><circle class="hit" cx="680" cy="358.0" r="16"/><circle cx="680" cy="358.0" r="5.5"/></g>
+              </g>
+              <text class="name" x="140" y="70.2">The apprentice</text>
+              <text class="name" x="200" y="387.0">The florist</text>
+              <text class="value" x="680" y="246.5" text-anchor="middle">0.48</text>
+              <text class="value" x="680" y="344.0" text-anchor="middle">0.19</text>
+              <text x="60" y="426" text-anchor="middle">0</text><text x="184" y="426" text-anchor="middle">2</text><text x="308" y="426" text-anchor="middle">4</text><text x="432" y="426" text-anchor="middle">6</text><text x="556" y="426" text-anchor="middle">8</text><text x="680" y="426" text-anchor="middle">10</text>
+              <text x="360" y="452" text-anchor="middle">Slips so far</text>
+            </svg>
+              <figcaption>Willingness to run the wire when dared, worked out from the gym’s own rules for someone rested and calm. Real decisions also get a small random nudge.</figcaption>
+              <details>
+                <summary>Show the numbers</summary>
+                <table class="measurements">
+                  <caption>A yes needs more than 0.42.</caption>
+                  <thead><tr><th scope="col">Slips</th><th scope="col">Apprentice</th><th scope="col">Florist</th></tr></thead>
+                  <tbody><tr><th scope="row">0</th><td>1.06</td><td>0.38</td></tr><tr><th scope="row">1</th><td>0.97</td><td>0.23</td></tr><tr><th scope="row">2</th><td>0.87</td><td>0.19</td></tr><tr><th scope="row">3</th><td>0.78</td><td>0.19</td></tr><tr><th scope="row">4</th><td>0.68</td><td>0.19</td></tr><tr><th scope="row">5</th><td>0.59</td><td>0.19</td></tr><tr><th scope="row">6</th><td>0.49</td><td>0.19</td></tr><tr><th scope="row">7</th><td>0.48</td><td>0.19</td></tr><tr><th scope="row">8</th><td>0.48</td><td>0.19</td></tr><tr><th scope="row">9</th><td>0.48</td><td>0.19</td></tr><tr><th scope="row">10</th><td>0.48</td><td>0.19</td></tr></tbody>
+                </table>
+              </details>
+            </figure>
+            <p>One good run would lift the florist to 0.53, a yes. So far, everyone I’ve tested has slipped, usually 4 to 5 metres along a 19-metre wire.</p>
+          </div>
+        </section>
+
+        <section class="chapter" aria-labelledby="more-heading">
+          <div class="chapter-heading">
+            <p class="eyebrow">Also off camera</p>
+            <h2 id="more-heading">Two confessions</h2>
+          </div>
+          <div class="chapter-body">
+            <div class="atlas-note">
+              <h3>The city behind them is mostly a picture</h3>
+              <p>The gym builds the city once, photographs it in six directions along with how far away everything is, then throws the buildings away. The weather, the nearest wires and the closest cable cars are real.</p>
+            </div>
+            <div class="atlas-note">
+              <h3>Practice doesn’t always help</h3>
+              <p>It transformed the florist’s wire grinding, as the film shows. On shoved cartwheels it did little: the florist saved 14 of 40 with practice and 11 without. The apprentice saved 13 with and 14 without.</p>
+            </div>
+            <p class="small">More from the city: <a href="/labs/scrapbook/">Development Scrapbook</a> and <a href="/labs/observatory/">Signal in the crowd</a>.</p>
+          </div>
+        </section>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer wrap">
+    <p class="eyebrow">Catronin Lab / Vertigo</p>
+  </footer>
+  <script type="module">
+    // The chart is complete without this. It only replays the slips once the chart is on screen.
+    const chart = document.querySelector('.dare')
+    chart.classList.add('waiting')
+    new IntersectionObserver(([entry], watcher) => {
+      if (!entry.isIntersecting) return
+      chart.classList.replace('waiting', 'playing')
+      watcher.disconnect()
+    }, { threshold: 0.35 }).observe(chart.querySelector('svg'))
+  </script>
+</body>
+</html>
