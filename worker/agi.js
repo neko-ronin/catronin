@@ -56,6 +56,9 @@ function refererHost(value) {
   }
 }
 
+// The one cached copy of /map.json in this data centre.
+const mapKey = (request) => new Request(new URL('/map.json', request.url))
+
 async function record(request, env) {
   const { cf = {}, headers: h } = request
   const query = new URL(request.url).searchParams
@@ -69,18 +72,29 @@ async function record(request, env) {
     utm_source: text(query.get('utm_source')), utm_medium: text(query.get('utm_medium')), utm_campaign: text(query.get('utm_campaign')),
   }
   const columns = Object.keys(row) // our own names above, never the visitor's
-  await env.DB.batch([
+  const [, place] = await env.DB.batch([
     env.DB.prepare(`INSERT INTO visits (${columns}) VALUES (${columns.map(() => '?')})`).bind(...Object.values(row)),
     env.DB.prepare(`INSERT INTO places (day, country, region, city, precision, lat, lon) VALUES (?, ?, ?, ?, ?, ?, ?)
-      ON CONFLICT DO UPDATE SET n = n + 1`).bind(ts.slice(0, 10), at.country ?? '', at.region ?? '', at.city ?? '', at.precision, at.lat, at.lon),
+      ON CONFLICT DO UPDATE SET n = n + 1 RETURNING n`).bind(ts.slice(0, 10), at.country ?? '', at.region ?? '', at.city ?? '', at.precision, at.lat, at.lon),
   ])
+  // First from here today: they are on their way to the map, and should find themselves on
+  // it. Later visits leave the cache alone, which keeps a busy day inside the free plan.
+  if (place.results[0].n === 1) await caches.default.delete(mapKey(request))
+}
+
+// Only Cloudflare keeps a copy. The zone's Browser Cache TTL would otherwise stretch the
+// minute to hours, and people coming back would see an old map.
+const forBrowser = (response) => {
+  const headers = new Headers(response.headers)
+  headers.set('Cache-Control', 'no-store')
+  return new Response(response.body, { headers })
 }
 
 async function map(request, env, ctx) {
   // One cached copy per data centre per minute keeps database reads far below the free limit.
-  const key = new Request(new URL('/map.json', request.url))
+  const key = mapKey(request)
   const cached = await caches.default.match(key)
-  if (cached) return cached
+  if (cached) return forBrowser(cached)
   const { results } = await env.DB.prepare(`SELECT country, region, city, precision, lat, lon,
       SUM(n) AS visits, MAX(day) AS last, SUM(SUM(n)) OVER () AS total
     FROM places WHERE day >= ? GROUP BY country, region, city ORDER BY last DESC, visits DESC LIMIT 200`).bind(daysAgo(MAP_DAYS).slice(0, 10)).all()
@@ -91,7 +105,7 @@ async function map(request, env, ctx) {
   }
   const response = Response.json(body, { headers: { 'Cache-Control': 'public, max-age=60', 'Access-Control-Allow-Origin': '*' } })
   ctx.waitUntil(caches.default.put(key, response.clone()))
-  return response
+  return forBrowser(response)
 }
 
 export default {

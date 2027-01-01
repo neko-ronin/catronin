@@ -10,12 +10,21 @@ sql.exec(readFileSync(new URL('../../worker/agi-migrations/0001_visits.sql', imp
 // The part of D1's API the Worker uses.
 const prepare = (query) => ({
   bind: (...values) => ({
-    run: () => ({ meta: { changes: sql.prepare(query).run(...values).changes } }),
+    run: () => (/RETURNING/.test(query) ? { results: sql.prepare(query).all(...values) } : { meta: { changes: sql.prepare(query).run(...values).changes } }),
     all: async () => ({ results: sql.prepare(query).all(...values) }),
   }),
 })
 const DB = { prepare, batch: async (list) => list.map((s) => s.run()) }
-globalThis.caches = { default: { match: async () => undefined, put: async () => { } } }
+const kept = new Map()
+globalThis.caches = { default: {
+  // As live: the zone's Browser Cache TTL rewrites max-age on whatever the cache returns.
+  match: async (key) => {
+    const hit = kept.get(key.url)?.clone()
+    return hit && new Response(hit.body, { headers: { ...Object.fromEntries(hit.headers), 'Cache-Control': 'public, max-age=14400' } })
+  },
+  put: async (key, response) => void kept.set(key.url, response),
+  delete: async (key) => kept.delete(key.url),
+} }
 const errors = []
 console.error = (line) => errors.push(JSON.parse(line))
 console.info = () => { }
@@ -62,11 +71,22 @@ sql.prepare("INSERT INTO places (day, country, region, city, precision, lat, lon
 const answer = await visit({ path: '/map.json' })
 assert.equal(answer.headers.get('Access-Control-Allow-Origin'), '*')
 const map = await answer.json()
+for (const reply of [answer, await visit({ path: '/map.json' })]) assert.equal(reply.headers.get('Cache-Control'), 'no-store', 'a browser would keep an old map')
+kept.clear()
 assert.equal(map.total, 7)
 assert.equal(map.places.length, 4)
 assert.equal(map.places.find((p) => p.city === 'Lisbon').visits, 2)
 assert.deepEqual(new Set(map.places.map((p) => p.precision)), new Set(['city', 'region', 'country']))
 assert.deepEqual(Object.keys(map.places[0]).sort(), ['city', 'country', 'last', 'lat', 'lon', 'precision', 'region', 'visits'])
+// Someone from a new place must find themselves on the map they are being sent to.
+await visit({ cf: { ...LISBON, city: 'Porto', region: 'Porto' } })
+const porto = async () => (await (await visit({ path: '/map.json' })).json()).places.find((p) => p.city === 'Porto')?.visits
+assert.equal(await porto(), 1)
+await visit({ cf: { ...LISBON, city: 'Porto', region: 'Porto' } })
+assert.equal(await porto(), 1, 'a known place should keep the cached map, to save database reads')
+kept.clear()
+assert.equal(await porto(), 2)
+kept.clear()
 console.log('ok: the map groups places, skips unknown and old ones, and exposes nothing private')
 
 sql.prepare("INSERT INTO visits (ts, precision) VALUES ('2020-01-01T00:00:00.000Z', 'unknown')").run()
