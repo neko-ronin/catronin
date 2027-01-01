@@ -401,35 +401,21 @@
 }
 
 /* ── Good Vibes ── the hologram is drawn in the night stage behind .vibes-stage
-   (hologram.js), which also sets data-phase there: watch, alert, launch, bloom. */
+   (hologram.js), which also sets data-phase there: watch, alert, launch, bloom. It is
+   a 3D piece, so the section only exists at night, once the hologram has loaded. */
 .vibes {
-  --holo: var(--accent);
+  --holo: #8fd6ff;
+  display: none;
   position: relative;
   padding-bottom: 6rem;
 }
-[data-world='night'] .vibes {
-  --holo: #8fd6ff;
+[data-world='night'][data-holo] .vibes {
+  display: block;
 }
 .vibes-stage {
   position: relative;
   min-height: min(100svh, 62rem);
   isolation: isolate;
-}
-.vibes-head {
-  position: absolute;
-  top: clamp(1.5rem, 5vh, 3.5rem);
-  left: 0;
-}
-.vibes-chart {
-  position: absolute;
-  z-index: -1;
-  inset: 54% 0 auto;
-  width: 100%;
-  height: auto;
-  translate: 0 -50%;
-}
-[data-world='night'][data-holo] .vibes-chart {
-  visibility: hidden;
 }
 /* Where Cat Ronin floats (night.js). */
 .vibes-cat {
@@ -452,6 +438,14 @@
   font-weight: 800;
   line-height: 1;
   text-transform: uppercase;
+  /* It comes and goes with the launch. */
+  clip-path: inset(0 100% 0 0);
+  text-shadow: 0 0 18px color-mix(in srgb, var(--accent) 70%, transparent);
+  box-shadow: inset 0 0 28px color-mix(in srgb, var(--accent) 28%, transparent);
+  transition: clip-path 0.7s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.vibes-stage:is([data-phase='alert'], [data-phase='launch'], [data-phase='bloom']) .vibes-alert {
+  clip-path: inset(-2rem);
 }
 .vibes-alert > * {
   padding: 0.45em 0.6em 0.4em;
@@ -459,20 +453,6 @@
 .vibes-alert > span {
   background: var(--accent);
   color: var(--bg);
-}
-/* On paper it is a stamp. At night it is the table's own readout, and comes and goes. */
-[data-world='paper'] .vibes-alert,
-:root:not([data-world]) .vibes-alert {
-  rotate: -2deg;
-}
-[data-world='night'][data-holo] .vibes-alert {
-  clip-path: inset(0 100% 0 0);
-  text-shadow: 0 0 18px color-mix(in srgb, var(--accent) 70%, transparent);
-  box-shadow: inset 0 0 28px color-mix(in srgb, var(--accent) 28%, transparent);
-  transition: clip-path 0.7s cubic-bezier(0.16, 1, 0.3, 1);
-}
-[data-world='night'] .vibes-stage:is([data-phase='alert'], [data-phase='launch'], [data-phase='bloom']) .vibes-alert {
-  clip-path: inset(-2rem);
 }
 .vibes-data {
   position: absolute;
@@ -493,8 +473,6 @@
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   line-height: 1;
-}
-[data-world='night'] .vibes-data dd {
   text-shadow: 0 0 20px color-mix(in srgb, var(--holo) 60%, transparent);
 }
 .vibes-key {
@@ -529,7 +507,6 @@
 }
 @media (max-width: 767px) {
   .vibes-alert {
-    top: 13rem;
     right: auto;
     left: 0;
   }
@@ -549,12 +526,6 @@
     flex-basis: 100%;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  [data-world='night'] .vibes-alert {
-    transition: none;
-  }
-}
-
 /* ── Lab ── a game showcase: footage first, each game with its own staging. */
 .lab {
   padding-block: 7rem 6rem;

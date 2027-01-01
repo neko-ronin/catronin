@@ -1,5 +1,5 @@
-// The Good Vibes map's geography and launch schedule, shared by the hologram
-// (hologram.js) and the paper chart (vibes.jsx). No DOM and no three.js, so
+// The Good Vibes map's geography, launch schedule and visitor counts, for the hologram
+// (hologram.js) and its readouts (vibes.jsx). No DOM and no three.js, so
 // tools/vibes/check_vibes.mjs can test it.
 
 // The land mask's crop (tools/vibes/bake_land.py): a plain latitude/longitude map.

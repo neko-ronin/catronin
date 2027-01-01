@@ -28,7 +28,7 @@ cat and GPU context) and a globe (hides half the visitors).
 | Redirect, visitor log, public map JSON | `worker/agi.js`, `wrangler.agi.jsonc`, `worker/agi-migrations/` |
 | Projection, land mask, launch schedule | `src/home/vibes-geo.js`, `public/vibes/land.png` |
 | Hologram (night) | `src/home/hologram.js` |
-| Section, alert, paper chart | `src/home/vibes.jsx`, `home.css` |
+| Section and readouts (night only) | `src/home/vibes.jsx`, `home.css` |
 | Underwater swim | `src/home/swim.js`, `swim.clip.json` |
 
 ## Data
@@ -47,4 +47,5 @@ cat and GPU context) and a globe (hides half the visitors).
 
 - Look like a real alert: no strobing, no real missile sites, flowers on impact.
 - Show invented visitors. Swarms may fly to random land, but only real visits get a block.
+- Appear on the paper version, or describe itself: no heading or introduction.
 - Break the page without WebGPU/WebGL, with reduced motion, or when the map cannot load.

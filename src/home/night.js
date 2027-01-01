@@ -195,7 +195,7 @@ export async function mount(el, onFirstFrame) {
   const vibesBox = document.querySelector('.vibes-stage')
   const catBox = document.querySelector('.vibes-cat')
   const holo = vibesBox && (await createHologram().catch((err) => {
-    console.warn('[night] hologram unavailable, keeping the paper chart:', err)
+    console.warn('[night] hologram unavailable, leaving its section out:', err)
     return null
   }))
   const floater = ronin && createFloater(ronin)
