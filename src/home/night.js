@@ -271,7 +271,7 @@ export async function mount(el, onFirstFrame) {
       const tips = [...names].map((li, i) => {
         const [x, y] = at(i)
         const { offsetWidth, offsetHeight } = li.lastElementChild
-        return { x, y, w: offsetWidth, h: offsetHeight, weight: Number(li.dataset.visits) }
+        return { x, y, w: offsetWidth, h: offsetHeight, weight: Number(li.dataset.weight) }
       })
       // The key's items, not its box: on phones that box is padded across the whole map.
       const blocked = [...vibesBox.querySelectorAll('.vibes-cat, .vibes-alert, .vibes-data, .vibes-key li')].map((el) => {

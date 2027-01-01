@@ -1,7 +1,7 @@
 // agi.catronin.com: notes roughly where a visitor is, then sends them to the Good Vibes
 // map on the home page. /map.json is the public, per-place count that the map draws.
 // Setup and limits: DEPLOY.md. Check: node tools/vibes/check_agi.mjs
-import { VPN } from './vpn-index.js'
+import { SERVERS, VPN } from './network-index.js'
 
 const MAP_PAGE = 'https://catronin.com/#good-vibes'
 const MAP_DAYS = 30
@@ -69,15 +69,15 @@ async function record(request, env) {
   const ts = new Date().toISOString()
   const row = {
     ts, ...at, continent: text(cf.continent), timezone: text(cf.timezone),
-    asn: Number.isInteger(cf.asn) ? cf.asn : null, network: text(cf.asOrganization), vpn: VPN.get(cf.asn) ?? null, colo: text(cf.colo), ...agent,
+    asn: Number.isInteger(cf.asn) ? cf.asn : null, network: text(cf.asOrganization), vpn: VPN.get(cf.asn) ?? null, host: SERVERS.get(cf.asn) ?? null, colo: text(cf.colo), ...agent,
     language: text(h.get('Accept-Language')?.split(/[,;]/)[0], 20), referrer: refererHost(h.get('Referer')),
     utm_source: text(query.get('utm_source')), utm_medium: text(query.get('utm_medium')), utm_campaign: text(query.get('utm_campaign')),
   }
   const columns = Object.keys(row) // our own names above, never the visitor's
   const [, place] = await env.DB.batch([
     env.DB.prepare(`INSERT INTO visits (${columns}) VALUES (${columns.map(() => '?')})`).bind(...Object.values(row)),
-    env.DB.prepare(`INSERT INTO places (day, country, region, city, precision, lat, lon, vpn) VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-      ON CONFLICT DO UPDATE SET n = n + 1, vpn = vpn + excluded.vpn RETURNING n`).bind(ts.slice(0, 10), at.country ?? '', at.region ?? '', at.city ?? '', at.precision, at.lat, at.lon, row.vpn ? 1 : 0),
+    env.DB.prepare(`INSERT INTO places (day, country, region, city, precision, lat, lon, vpn, servers) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ON CONFLICT DO UPDATE SET n = n + 1, vpn = vpn + excluded.vpn, servers = servers + excluded.servers RETURNING n`).bind(ts.slice(0, 10), at.country ?? '', at.region ?? '', at.city ?? '', at.precision, at.lat, at.lon, row.vpn ? 1 : 0, row.host ? 1 : 0),
   ])
   // First from here today: they are on their way to the map, and should find themselves on
   // it. Later visits leave the cache alone, which keeps a busy day inside the free plan.
@@ -97,9 +97,11 @@ async function map(request, env, ctx) {
   const key = mapKey(request)
   const cached = await caches.default.match(key)
   if (cached) return forBrowser(cached)
+  // HIDDEN_PLACE is the owner's own town, 'country/region/city', so their visits stay in the
+  // log and off the map. A secret, not a setting in this repo, which would publish it.
   const { results } = await env.DB.prepare(`SELECT country, region, city, precision, lat, lon,
-      SUM(n) AS visits, SUM(vpn) AS vpn, MAX(day) AS last, SUM(SUM(n)) OVER () AS total
-    FROM places WHERE day >= ? GROUP BY country, region, city ORDER BY last DESC, visits DESC LIMIT 200`).bind(daysAgo(MAP_DAYS).slice(0, 10)).all()
+      SUM(n) AS visits, SUM(vpn) AS vpn, SUM(servers) AS servers, MAX(day) AS last, SUM(SUM(n)) OVER () AS total
+    FROM places WHERE day >= ? AND country || '/' || region || '/' || city <> ? GROUP BY country, region, city ORDER BY last DESC, visits DESC LIMIT 200`).bind(daysAgo(MAP_DAYS).slice(0, 10), env.HIDDEN_PLACE ?? '').all()
   const body = {
     days: MAP_DAYS,
     total: results[0]?.total ?? 0,

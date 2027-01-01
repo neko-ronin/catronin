@@ -2,9 +2,9 @@
 // (hologram.js) and these are its readouts. Night only: home.css hides the section on
 // paper and wherever the 3D scene cannot run.
 import { useEffect, useRef, useState } from 'react'
-import { loadMap, placeName, shortName, viaVpn } from './vibes-geo.js'
+import { loadMap, placeName, shortName, tagOf } from './vibes-geo.js'
 
-const fullName = (p) => placeName(p) + (viaVpn(p) ? ' (VPN)' : '')
+const fullName = (p) => placeName(p) + (tagOf(p) && ` (${tagOf(p)})`)
 const ID = 'good-vibes' // worker/agi.js redirects to this
 
 // Arriving from agi.catronin.com: the section only appears once the night has loaded, and
@@ -54,11 +54,12 @@ export function GoodVibes() {
       <div className="wrap">
         <div className="vibes-stage">
           <div className="vibes-cat" aria-hidden="true" />
-          {/* Pinned to the beams by night.js, which drops data-off from those it has room for.
+          {/* Pinned to the beams by night.js, which drops data-off from those it has room for,
+              heaviest first: servers only get what the others leave.
               Screen readers get the places from the list below instead. */}
           <ul className="vibes-labels" aria-hidden="true">
             {places.map((p) => (
-              <li key={`${p.country}/${p.region}/${p.city}`} data-visits={p.visits} data-off=""><i /><span>{shortName(p)}{viaVpn(p) && <b>VPN</b>}</span></li>
+              <li key={`${p.country}/${p.region}/${p.city}`} data-weight={tagOf(p) === 'server' ? p.visits / 1e6 : p.visits} data-off=""><i /><span>{shortName(p)}{tagOf(p) && <b className={tagOf(p)}>{tagOf(p)}</b>}</span></li>
             ))}
           </ul>
           {/* A cartoon alarm on a loop: decoration, so it is not announced. */}
@@ -84,7 +85,7 @@ export function GoodVibes() {
           </p>
         )}
         <p className="vibes-note text-muted">
-          Places and VPN tags are guesses from IP addresses, and the addresses are not kept. Opening agi.catronin.com also notes your browser, device, language, network and the site you came from, for a year.
+          Places and tags are guesses from IP addresses, and the addresses are not kept. Opening agi.catronin.com also notes your browser, device, language, network and the site you came from, for a year.
         </p>
       </div>
     </section>

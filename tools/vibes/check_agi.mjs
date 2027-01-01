@@ -4,8 +4,8 @@ import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
 import worker, { locate, parseAgent } from '../../worker/agi.js'
-import { VPN } from '../../worker/vpn-index.js'
-import { retag } from './retag_vpn.mjs'
+import { SERVERS, VPN } from '../../worker/network-index.js'
+import { retag } from './retag.mjs'
 
 const sql = new DatabaseSync(':memory:')
 const migrations = new URL('../../worker/agi-migrations/', import.meta.url)
@@ -80,7 +80,7 @@ assert.equal(map.total, 7)
 assert.equal(map.places.length, 4)
 assert.equal(map.places.find((p) => p.city === 'Lisbon').visits, 2)
 assert.deepEqual(new Set(map.places.map((p) => p.precision)), new Set(['city', 'region', 'country']))
-assert.deepEqual(Object.keys(map.places[0]).sort(), ['city', 'country', 'last', 'lat', 'lon', 'precision', 'region', 'visits', 'vpn'])
+assert.deepEqual(Object.keys(map.places[0]).sort(), ['city', 'country', 'last', 'lat', 'lon', 'precision', 'region', 'servers', 'visits', 'vpn'])
 // Someone from a new place must find themselves on the map they are being sent to.
 await visit({ cf: { ...LISBON, city: 'Porto', region: 'Porto' } })
 const porto = async () => (await (await visit({ path: '/map.json' })).json()).places.find((p) => p.city === 'Porto')?.visits
@@ -92,23 +92,39 @@ assert.equal(await porto(), 2)
 kept.clear()
 console.log('ok: the map groups places, skips unknown and old ones, and exposes nothing private')
 
-// VPNs: known by their network, not their city. Plain hosting is not called a VPN.
+// VPNs and hosting are known by their network, not their city, and never confused.
 const M247 = { ...LISBON, city: 'Frankfurt', region: 'Hesse', country: 'DE', asn: 9009 }
 await visit({ cf: M247 })
 await visit({ cf: { ...M247, asn: 24940 } })
-const tagged = () => sql.prepare("SELECT n, vpn FROM places WHERE city = 'Frankfurt'").get()
-assert.deepEqual({ ...tagged() }, { n: 2, vpn: 1 })
+await visit({ cf: { ...M247, asn: 3243 } }) // a home connection
+const tagged = () => sql.prepare("SELECT n, vpn, servers FROM places WHERE city = 'Frankfurt'").get()
+assert.deepEqual({ ...tagged() }, { n: 3, vpn: 1, servers: 1 })
 assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM visits WHERE vpn IS NOT NULL').get().n, 1)
+assert.equal(sql.prepare('SELECT host FROM visits WHERE host IS NOT NULL').all().map((r) => r.host).join(), 'Hetzner')
 const shown = (await (await visit({ path: '/map.json' })).json()).places.find((p) => p.city === 'Frankfurt')
-assert.equal(shown.vpn, 1)
-assert.ok(!JSON.stringify(shown).includes('M247'), 'the public map names a network')
+assert.deepEqual([shown.vpn, shown.servers, shown.visits], [1, 1, 3])
+assert.ok(!/M247|Hetzner/.test(JSON.stringify(shown)), 'the public map names a network')
 kept.clear()
-for (const asn of [14061, 24940, 16509, 396982, 13335]) assert.ok(!VPN.has(asn), `AS${asn} is general hosting`)
+for (const asn of SERVERS.keys()) assert.ok(!VPN.has(asn), `AS${asn} is in both lists`)
+// Apple's iCloud Private Relay and Cloudflare WARP send ordinary people out through these.
+for (const asn of [13335, 20940, 36183, 54113]) assert.ok(!VPN.has(asn) && !SERVERS.has(asn), `AS${asn} carries people`)
 // Older visits are tagged again when the index changes, as often as you like.
-sql.exec('UPDATE visits SET vpn = NULL; UPDATE places SET vpn = 0')
+sql.exec('UPDATE visits SET vpn = NULL, host = NULL; UPDATE places SET vpn = 0, servers = 0')
 for (let i = 0; i < 2; i++) sql.exec(retag())
-assert.deepEqual({ ...tagged() }, { n: 2, vpn: 1 })
-console.log('ok: VPN networks are tagged, hosting is not, and old visits can be re-tagged')
+assert.deepEqual({ ...tagged() }, { n: 3, vpn: 1, servers: 1 })
+console.log('ok: VPNs and servers are tagged apart, people are not, and old visits can be re-tagged')
+
+// The owner's own town: logged, but absent from everything public, the total included.
+const publicMap = async (env) => (await visit({ path: '/map.json', env })).json()
+const everyone = await publicMap({ DB })
+kept.clear()
+const others = await publicMap({ DB, HIDDEN_PLACE: 'DE/Hesse/Frankfurt' })
+kept.clear()
+assert.ok(everyone.places.some((p) => p.city === 'Frankfurt') && !JSON.stringify(others).includes('Frankfurt'))
+assert.equal(others.total, everyone.total - 3)
+assert.equal(others.places.length, everyone.places.length - 1)
+assert.ok(others.places.some((p) => p.region === 'Bahia' && !p.city), 'hiding one place hid another')
+console.log('ok: a hidden place is kept in the log and out of the map')
 
 sql.prepare("INSERT INTO visits (ts, precision) VALUES ('2020-01-01T00:00:00.000Z', 'unknown')").run()
 const before = count('visits')

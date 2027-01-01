@@ -465,6 +465,9 @@
   font-size: 0.75em;
   font-weight: 700;
 }
+.vibes-labels b.server {
+  color: #a9bdd6; /* quieter: most likely nobody is there */
+}
 .vibes-labels i {
   position: absolute;
   width: var(--long);

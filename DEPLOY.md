@@ -68,11 +68,16 @@ Free plan, per day for the whole account: 100,000 Worker requests (shared with t
 videos), 100,000 D1 rows written (two per visit) and 5 million read. Past a limit, requests
 fail until midnight UTC; nothing is billed.
 
-VPN index: `worker/vpn-index.js` names the networks tagged as VPN, for both the map and the
-`vpn` column of `visits`. After changing it, `npm run deploy:agi`, then re-tag what is stored:
+Network index: `worker/network-index.js` names the networks tagged VPN or server, for the map
+and for the `vpn` and `host` columns of `visits`. After changing it, `npm run deploy:agi`, then re-tag what is stored:
 
-    node tools/vibes/retag_vpn.mjs > retag.sql
+    node tools/vibes/retag.mjs > retag.sql
     npx wrangler d1 execute catronin-agi --remote -c wrangler.agi.jsonc --file retag.sql
+
+Your own town: to keep your visits off the public map (they stay in the log), set it once as a
+secret, exactly as the log spells it. Never write it in this repo.
+
+    npx wrangler secret put HIDDEN_PLACE -c wrangler.agi.jsonc     # country/region/city
 
 Rebuild its parts: `python3 tools/vibes/bake_land.py <three.js earth_specular_2048.jpg>`
 (coastlines) and `node tools/cat/extract_swim.mjs` (Ronin's underwater pose, from Tumbler).

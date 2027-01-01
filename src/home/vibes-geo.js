@@ -55,8 +55,11 @@ function countryName(code) {
 export const shortName = (p) => p.city || p.region || countryName(p.country)
 export const placeName = (p) => [p.city || p.region, countryName(p.country)].filter(Boolean).join(', ')
 
-// Mostly VPN traffic, going by worker/vpn-index.js.
-export const viaVpn = (p) => p.vpn > 0 && p.vpn * 2 >= p.visits
+// What at least half of a place's visits were, going by worker/network-index.js.
+export function tagOf({ vpn = 0, servers = 0, visits }) {
+  if (Math.max(vpn, servers) * 2 < visits) return ''
+  return vpn >= servers ? 'VPN' : 'server'
+}
 
 // Where each label goes, as an offset from the tip of its beam, or null for no room.
 // `tips` are { x, y, w, h, weight } in pixels, `blocked` are { x, y, w, h } to keep clear

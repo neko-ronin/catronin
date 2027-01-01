@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { Bone, Group, Quaternion } from 'three/webgpu'
-import { CYCLE, FLIGHT, SILOS, arrangeLabels, launches, phaseAt, placeName, project, viaVpn } from '../../src/home/vibes-geo.js'
+import { CYCLE, FLIGHT, SILOS, arrangeLabels, launches, phaseAt, placeName, project, tagOf } from '../../src/home/vibes-geo.js'
 import { createSwimLayer, paddle } from '../../src/home/swim.js'
 
 assert.deepEqual(project(84, -180), [0, 0])
@@ -13,7 +13,8 @@ assert.deepEqual(project(-90, 0), [0.5, 1]) // Antarctica is off the map: pinned
 const place = (i) => ({ lat: i, lon: i, country: 'PT', region: '', city: `C${i}`, precision: 'city' })
 assert.equal(placeName({ city: 'Lisbon', region: 'Lisbon', country: 'PT' }), 'Lisbon, Portugal')
 assert.equal(placeName({ city: '', region: '', country: 'KE' }), 'Kenya')
-assert.deepEqual([[0, 3], [1, 3], [1, 2], [3, 3], [undefined, 1]].map(([vpn, visits]) => viaVpn({ vpn, visits })), [false, false, true, true, false])
+// [vpn, servers, visits]: a place is tagged by what at least half of its visits were.
+assert.deepEqual([[0, 0, 3], [1, 0, 3], [1, 0, 2], [0, 8, 9], [1, 2, 3], [1, 1, 3], [undefined, undefined, 1]].map(([vpn, servers, visits]) => tagOf({ vpn, servers, visits })), ['', '', 'VPN', 'server', 'server', '', ''])
 console.log('ok: places land where they should')
 
 for (const n of [0, 1, 9, 16, 200]) {
