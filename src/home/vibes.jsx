@@ -2,8 +2,9 @@
 // (hologram.js) and these are its readouts. Night only: home.css hides the section on
 // paper and wherever the 3D scene cannot run.
 import { useEffect, useRef, useState } from 'react'
-import { loadMap, placeName } from './vibes-geo.js'
+import { loadMap, placeName, shortName, viaVpn } from './vibes-geo.js'
 
+const fullName = (p) => placeName(p) + (viaVpn(p) ? ' (VPN)' : '')
 const ID = 'good-vibes' // worker/agi.js redirects to this
 
 // Arriving from agi.catronin.com: the section only appears once the night has loaded, and
@@ -47,12 +48,19 @@ export function GoodVibes() {
   const map = useMap(section)
   const places = map?.places ?? []
 
-  const status = map === null ? 'Listening' : map === false ? 'Signal lost' : places.length ? placeName(places[0]) : 'Nobody yet'
+  const status = map === null ? 'Listening' : map === false ? 'Signal lost' : places.length ? fullName(places[0]) : 'Nobody yet'
   return (
     <section id={ID} ref={section} className="vibes" aria-label="Good Vibes map">
       <div className="wrap">
         <div className="vibes-stage">
           <div className="vibes-cat" aria-hidden="true" />
+          {/* Pinned to the beams by night.js, which drops data-off from those it has room for.
+              Screen readers get the places from the list below instead. */}
+          <ul className="vibes-labels" aria-hidden="true">
+            {places.map((p) => (
+              <li key={`${p.country}/${p.region}/${p.city}`} data-visits={p.visits} data-off=""><i /><span>{shortName(p)}{viaVpn(p) && <b>VPN</b>}</span></li>
+            ))}
+          </ul>
           {/* A cartoon alarm on a loop: decoration, so it is not announced. */}
           <p className="vibes-alert font-display" aria-hidden="true">
             <span>Alert</span>
@@ -72,11 +80,11 @@ export function GoodVibes() {
         {places.length > 1 && (
           <p className="vibes-places">
             <span className="text-muted">Also heard from </span>
-            {places.slice(1, 9).map(placeName).join(' / ')}
+            {places.slice(1, 9).map(fullName).join(' / ')}
           </p>
         )}
         <p className="vibes-note text-muted">
-          Places are guesses from IP addresses, and the addresses are not kept. Opening agi.catronin.com also notes your browser, device, language, network and the site you came from, for a year.
+          Places and VPN tags are guesses from IP addresses, and the addresses are not kept. Opening agi.catronin.com also notes your browser, device, language, network and the site you came from, for a year.
         </p>
       </div>
     </section>

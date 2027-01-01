@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { Bone, Group, Quaternion } from 'three/webgpu'
-import { CYCLE, FLIGHT, SILOS, launches, phaseAt, placeName, project } from '../../src/home/vibes-geo.js'
+import { CYCLE, FLIGHT, SILOS, arrangeLabels, launches, phaseAt, placeName, project, viaVpn } from '../../src/home/vibes-geo.js'
 import { createSwimLayer, paddle } from '../../src/home/swim.js'
 
 assert.deepEqual(project(84, -180), [0, 0])
@@ -13,6 +13,7 @@ assert.deepEqual(project(-90, 0), [0.5, 1]) // Antarctica is off the map: pinned
 const place = (i) => ({ lat: i, lon: i, country: 'PT', region: '', city: `C${i}`, precision: 'city' })
 assert.equal(placeName({ city: 'Lisbon', region: 'Lisbon', country: 'PT' }), 'Lisbon, Portugal')
 assert.equal(placeName({ city: '', region: '', country: 'KE' }), 'Kenya')
+assert.deepEqual([[0, 3], [1, 3], [1, 2], [3, 3], [undefined, 1]].map(([vpn, visits]) => viaVpn({ vpn, visits })), [false, false, true, true, false])
 console.log('ok: places land where they should')
 
 for (const n of [0, 1, 9, 16, 200]) {
@@ -27,6 +28,28 @@ for (const n of [0, 1, 9, 16, 200]) {
 }
 assert.deepEqual([0, 3, 6, 12, 20, CYCLE + 3].map(phaseAt), ['watch', 'alert', 'launch', 'bloom', 'watch', 'alert'])
 console.log('ok: every show finishes before the next, with or without visitors')
+
+// Labels: Toronto, New York and Ashburn sit within a dozen pixels of each other.
+const room = { width: 1280, height: 800 }
+const overlap = (a, b) => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h
+const boxes = (tips, spots) => tips.flatMap((t, i) => (spots[i] ? [{ x: t.x + spots[i].dx, y: t.y + spots[i].dy, w: t.w, h: t.h }] : []))
+const tidy = (tips, blocked = []) => {
+  const spots = arrangeLabels(tips, room, blocked)
+  const all = boxes(tips, spots)
+  all.forEach((a, i) => {
+    assert.ok(a.x >= 0 && a.y >= 0 && a.x + a.w <= room.width && a.y + a.h <= room.height, 'a label leaves the map')
+    assert.ok(![...all.slice(i + 1), ...blocked].some((b) => overlap(a, b)), 'labels overlap')
+  })
+  return spots
+}
+const east = [{ x: 520, y: 330, w: 64, h: 18, weight: 1 }, { x: 509, y: 322, w: 58, h: 18, weight: 8 }, { x: 513, y: 334, w: 60, h: 18, weight: 1 }]
+assert.ok(tidy(east).every(Boolean), 'a label in the crowded north-east went missing')
+assert.ok(tidy([{ x: 1275, y: 3, w: 90, h: 18, weight: 1 }]).every(Boolean), 'no label at the edge')
+assert.equal(tidy(east, [{ x: 0, y: 0, w: 1280, h: 800 }]).filter(Boolean).length, 0)
+const crowd = Array.from({ length: 60 }, (_, i) => ({ x: 500 + (i % 6), y: 300, w: 80, h: 18, weight: i }))
+const kept = tidy(crowd)
+assert.ok(kept.at(-1) && kept.filter(Boolean).length <= 12, 'the busiest place must keep its label')
+console.log('ok: labels never overlap, and the busiest places get theirs first')
 
 // The layer must leave no trace, or he slowly winds himself into a knot.
 const model = new Group()

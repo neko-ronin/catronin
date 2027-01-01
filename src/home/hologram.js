@@ -4,8 +4,8 @@
 // Map space: x east, y north, z up off the table, 1 unit = 100 degrees.
 import * as THREE from 'three/webgpu'
 import {
-  abs, atan, attribute, color, cos, exp, float, floor, fract, fwidth, hash, instanceIndex, length, max, min, mix, positionLocal,
-  saturate, sin, smoothstep, step, texture, time, uniform, uv, vec2, vec3,
+  abs, atan, attribute, color, cos, exp, float, floor, fract, fwidth, hash, instanceIndex, length, max, min, mix,
+  saturate, screenCoordinate, sin, smoothstep, step, texture, time, uniform, uv, vec2, vec3,
 } from 'three/tsl'
 import { BLOCK, CYCLE, FLIGHT, LAND, NORTH, SATELLITES, SILOS, SOUTH, TILE, launches, phaseAt, project } from './vibes-geo.js'
 
@@ -19,8 +19,21 @@ const COOL = color('#3db4ff')
 const PALE = color('#c6e6ff')
 const EMBER = color('#ffb44e')
 const ROSE = color('#ff7fa8')
+// A radar tube's P7 phosphor: the beam flashes blue-white, then the screen goes on glowing
+// yellow-green where it passed.
+const AFTERGLOW = color('#54ffb0')
 
-const light = (Material, nodes) => Object.assign(new Material({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false }), nodes)
+// The tube itself: scanlines and grain, in screen space, over every light in the scene.
+// The grain changes 18 times a second but averages out, so nothing flashes.
+const DOT = Math.min(globalThis.devicePixelRatio ?? 1, 2) * 1.25 // a grain, in device pixels
+const dot = floor(screenCoordinate.xy.div(DOT))
+const reel = floor(time.mul(18)).mod(61)
+const grain = hash(dot.x.add(dot.y.mul(4096)).add(reel.mul(7919)))
+const scan = sin(screenCoordinate.y.div(DOT).mul(Math.PI / 1.6)).mul(0.15).add(0.85)
+const hum = uniform(1) // the supply drifting by a few percent: set once a frame, not per pixel
+const tube = grain.mul(0.75).add(0.68).mul(scan).mul(hum)
+
+const light = (Material, { opacityNode, ...nodes }) => Object.assign(new Material({ transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, toneMapped: false }), nodes, { opacityNode: opacityNode.mul(tube) })
 const band = (d, width) => exp(d.div(width).pow(2).negate()) // a soft line, d away from its middle
 const at = (lat, lon, z = 0) => {
   const [u, v] = project(lat, lon)
@@ -52,7 +65,9 @@ export async function createHologram() {
   // ── The map ── one shader, drawn as a stack of sheets so the land has thickness.
   {
     const SHEETS = 5
-    const p = uv()
+    // Now and then a band of the picture slips sideways, like a bad sync.
+    const tear = step(0.82, hash(floor(time.mul(5)).mod(997))).mul(step(0.86, hash(floor(uv().y.mul(26)).add(floor(time.mul(5)).mod(997).mul(31)))))
+    const p = uv().add(vec2(tear.mul(0.006), 0))
     const grid = vec2(360 / TILE, (NORTH - SOUTH) / TILE)
     const cell = p.mul(grid)
     const here = texture(land, p).r
@@ -68,7 +83,8 @@ export async function createHologram() {
     // Switching on: the map arrives from the middle outwards, tile by tile.
     const arrive = smoothstep(0, 0.5, on.mul(3).sub(reach).sub(hash(floor(cell.x).add(floor(cell.y).mul(181))).mul(0.5)))
     const sweep = fract(time.mul(0.09)).mul(3.4).sub(reach)
-    const wake = exp(sweep.mul(-2.6)).mul(step(0, sweep))
+    const wake = exp(sweep.mul(-3.2)).mul(step(0, sweep))
+    const after = exp(sweep.mul(-0.7)).mul(step(0, sweep)).mul(smoothstep(0, 0.5, sweep)) // what the phosphor keeps
     const flicker = hash(floor(cell.x).mul(7).add(floor(cell.y).mul(131)).add(floor(time.mul(1.5)))).mul(0.45).add(0.55)
     const lon = abs(fract(p.x.mul(12).add(0.5)).sub(0.5)).div(fwidth(p.x.mul(12)))
     const lat = abs(fract(p.y.mul((NORTH - SOUTH) / 30).sub(NORTH / 30).add(0.5)).sub(0.5)).div(fwidth(p.y.mul((NORTH - SOUTH) / 30)))
@@ -77,18 +93,29 @@ export async function createHologram() {
 
     const top = step(0.99, sheet)
     const base = step(sheet, 0.01)
-    const glow = tile.mul(square).mul(flicker).mul(mix(0.1, 0.34, top)).mul(wake.mul(1.5).add(1))
-      .add(coast.mul(mix(0.16, 0.95, top)))
-      .add(shore.mul(0.16))
+    const glow = tile.mul(square).mul(flicker).mul(mix(0.1, 0.34, top)).mul(wake.mul(1.8).add(after.mul(0.9)).add(1))
+      .add(coast.mul(mix(0.18, 1, top)))
+      .add(shore.mul(0.24))
       .add(graticule.add(wake.mul(0.07)).mul(base))
     const sheets = new THREE.InstancedMesh(new THREE.PlaneGeometry(W, H), light(THREE.MeshBasicNodeMaterial, {
-      colorNode: mix(COOL, PALE, coast.mul(top).mul(0.45)),
+      colorNode: mix(mix(COOL, AFTERGLOW, saturate(after.mul(1.15))), PALE, max(coast.mul(top).mul(0.45), wake.mul(0.5))),
       opacityNode: saturate(glow.mul(arrive).mul(fade)),
     }), SHEETS)
     for (let i = 0; i < SHEETS; i++) sheets.setMatrixAt(i, new THREE.Matrix4().makeTranslation(0, 0, i * 0.014))
     sheets.frustumCulled = false
     disposables.push(sheets.geometry, sheets.material, sheets)
     table.add(sheets)
+
+    // Halation: bright land lights up the glass around it. Two rings of samples make a blur.
+    const near = (radius) => Array.from({ length: 8 }, (_, i) => {
+      const a = (i / 8) * TAU + radius * 40
+      return texture(land, uv().add(vec2(Math.cos(a) * radius, Math.sin(a) * radius * (W / H)))).r
+    }).reduce((sum, tap) => sum.add(tap)).div(8)
+    const halo = near(0.012).mul(0.55).add(near(0.036).mul(0.45))
+    add(new THREE.PlaneGeometry(W, H), light(THREE.MeshBasicNodeMaterial, {
+      colorNode: mix(COOL, AFTERGLOW, saturate(after.mul(1.1).add(0.18))),
+      opacityNode: saturate(halo.mul(after.mul(0.55).add(0.3)).mul(arrive).mul(fade)),
+    })).position.z = 0.03
   }
 
   // ── The table's rings ── degrees, sectors and a slow radar hand, in one quad.
@@ -100,7 +127,8 @@ export async function createHologram() {
     const span = (a, b) => smoothstep(a - 0.006, a, r).mul(smoothstep(b + 0.006, b, r))
     const arcs = step(0.35, fract(turn.mul(3).sub(time.mul(0.02))))
     const hand = fract(turn.add(time.mul(0.06))).pow(9).mul(smoothstep(RADIUS, 1.2, r)).mul(smoothstep(0.1, 0.9, r))
-    const rings = band(r.sub(1.98), 0.006).mul(0.8)
+    const rings = band(r.sub(1.98), 0.006).mul(0.9)
+      .add(band(r.sub(2.0), 0.07).mul(0.2)) // its glow in the glass
       .add(span(2.0, 2.035).mul(ticks(180, 0.16, 0.002)).mul(0.55))
       .add(span(2.0, 2.075).mul(ticks(36, 0.05, 0.002)).mul(0.9))
       .add(span(1.9, 1.94).mul(arcs).mul(0.45))
@@ -110,6 +138,19 @@ export async function createHologram() {
       colorNode: mood,
       opacityNode: saturate(rings.mul(smoothstep(0.1, 0.6, on))),
     })).position.z = -0.03
+  }
+
+  // ── Static ── sparks in the phosphor, and a faint drifting haze over the whole table.
+  {
+    const q = uv().sub(0.5).mul(4)
+    const r = length(q)
+    // Three slow waves crossing: cloud enough at this strength, and far cheaper than noise.
+    const haze = sin(q.x.mul(2.3).add(time.mul(0.21))).add(sin(q.y.mul(3.1).sub(time.mul(0.17)))).add(sin(q.x.add(q.y).mul(1.7).add(time.mul(0.13)))).div(6).add(0.5)
+    const sparks = step(0.988, hash(dot.x.mul(3).add(dot.y.mul(5003)).add(reel.mul(104729))))
+    add(new THREE.PlaneGeometry(4, 4), light(THREE.MeshBasicNodeMaterial, {
+      colorNode: mix(mood, AFTERGLOW, haze.mul(0.45)),
+      opacityNode: saturate(haze.mul(haze).mul(0.11).add(sparks.mul(0.4)).mul(smoothstep(1.97, 1.6, r)).mul(smoothstep(0.1, 0.8, on))),
+    })).position.z = 0.01
   }
 
   // ── The projector ── a lens under the table, throwing the light up to its rim.
@@ -187,7 +228,9 @@ export async function createHologram() {
 
   // ── What depends on the visitors ── rebuilt when the counts arrive.
   let scene = null
+  let tips = [] // the top of each visitor's beam, in map space
   function setPlaces(places) {
+    tips = []
     if (scene) {
       table.remove(scene.group)
       scene.parts.forEach((part) => part.dispose())
@@ -233,6 +276,7 @@ export async function createHologram() {
         blocks.setMatrixAt(i, m.makeScale(width, width, 1).setPosition(at(p.lat, p.lon, 0.08)))
         const tall = 0.16 + Math.min(0.34, 0.09 * Math.log2(1 + p.visits))
         beams.setMatrixAt(i, m.makeScale(1, 1, tall).setPosition(at(p.lat, p.lon, 0.08)))
+        tips.push(at(p.lat, p.lon, 0.08 + tall * 0.8)) // where it has all but faded out
       })
       keep(blocks, blocks, pad, blocks.material)
       keep(beams, beams, beam, beams.material)
@@ -336,11 +380,20 @@ export async function createHologram() {
   return {
     object: group,
     setPlaces,
+    get count() {
+      return tips.length
+    },
+    // World position of place i's beam tip, as last posed by tick().
+    tip(i, out) {
+      table.updateWorldMatrix(true, false)
+      return out.copy(tips[i]).applyMatrix4(table.matrixWorld)
+    },
     // dt in seconds; pointer -0.5..0.5. Returns the show's phase for the page's readouts.
     tick(t, dt, pointer) {
       clock += dt
       on.value = Math.min(1, on.value + dt / 1.8)
       show.value = clock % CYCLE
+      hum.value = 1 + 0.04 * Math.sin(t * 2.3) + 0.03 * Math.sin(t * 5.1 + 1)
       const phase = phaseAt(clock)
       const want = phase === 'alert' || phase === 'launch' ? 1 : 0
       alert.value += (want - alert.value) * (1 - Math.exp(-dt * 1.5)) // ramps, never strobes

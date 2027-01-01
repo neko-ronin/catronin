@@ -68,6 +68,12 @@ Free plan, per day for the whole account: 100,000 Worker requests (shared with t
 videos), 100,000 D1 rows written (two per visit) and 5 million read. Past a limit, requests
 fail until midnight UTC; nothing is billed.
 
+VPN index: `worker/vpn-index.js` names the networks tagged as VPN, for both the map and the
+`vpn` column of `visits`. After changing it, `npm run deploy:agi`, then re-tag what is stored:
+
+    node tools/vibes/retag_vpn.mjs > retag.sql
+    npx wrangler d1 execute catronin-agi --remote -c wrangler.agi.jsonc --file retag.sql
+
 Rebuild its parts: `python3 tools/vibes/bake_land.py <three.js earth_specular_2048.jpg>`
 (coastlines) and `node tools/cat/extract_swim.mjs` (Ronin's underwater pose, from Tumbler).
 

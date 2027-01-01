@@ -52,7 +52,44 @@ function countryName(code) {
     return code // not a code Intl knows
   }
 }
+export const shortName = (p) => p.city || p.region || countryName(p.country)
 export const placeName = (p) => [p.city || p.region, countryName(p.country)].filter(Boolean).join(', ')
+
+// Mostly VPN traffic, going by worker/vpn-index.js.
+export const viaVpn = (p) => p.vpn > 0 && p.vpn * 2 >= p.visits
+
+// Where each label goes, as an offset from the tip of its beam, or null for no room.
+// `tips` are { x, y, w, h, weight } in pixels, `blocked` are { x, y, w, h } to keep clear
+// of. The busiest places choose first, nearest spot first: beside the tip, then further
+// up or down, where a leader line joins them.
+export function arrangeLabels(tips, { width, height }, blocked = [], most = 12) {
+  const GAP = 3
+  const taken = [...blocked]
+  const spots = tips.map(() => null)
+  const order = tips.map((_, i) => i).sort((a, b) => tips[b].weight - tips[a].weight || a - b)
+  let placed = 0
+  for (const i of order) {
+    if (placed === most) break
+    const { x, y, w, h } = tips[i]
+    search: for (let far = 0; far < 7; far++) {
+      for (const up of far ? [-1, 1] : [-1]) {
+        for (const side of [1, -1]) {
+          const reach = 8 + far * 5
+          const dx = side > 0 ? reach : -reach - w
+          const dy = -h / 2 + up * far * (h + GAP)
+          const box = { x: x + dx - GAP, y: y + dy - GAP / 2, w: w + 2 * GAP, h: h + GAP }
+          if (box.x < 0 || box.y < 0 || box.x + box.w > width || box.y + box.h > height) continue
+          if (taken.some((b) => box.x < b.x + b.w && b.x < box.x + box.w && box.y < b.y + b.h && b.y < box.y + box.h)) continue
+          taken.push(box)
+          spots[i] = { dx, dy }
+          placed++
+          break search
+        }
+      }
+    }
+  }
+  return spots
+}
 
 // The public counts from worker/agi.js, fetched once. In development, vite passes /agi
 // to `wrangler dev` (see DEPLOY.md).

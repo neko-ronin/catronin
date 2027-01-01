@@ -34,7 +34,7 @@ cat and GPU context) and a globe (hides half the visitors).
 ## Data
 
 - `visits`: one private row per visit: time, place, timezone, network, device, browser,
-  OS, language, referring site, campaign tags. Kept 365 days. **No** IP address, full
+  OS, language, referring site, campaign tags, VPN (from `worker/vpn-index.js`). Kept 365 days. **No** IP address, full
   user agent or visitor ID, so it counts visits, not people.
 - `places`: one public row per day and place, with a count. Kept 30 days. `/map.json`
   reads only this table.

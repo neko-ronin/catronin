@@ -1,12 +1,15 @@
 // Runs worker/agi.js against real SQLite: what is counted, what is stored, what is public.
 //   node tools/vibes/check_agi.mjs
 import assert from 'node:assert/strict'
-import { readFileSync } from 'node:fs'
+import { readFileSync, readdirSync } from 'node:fs'
 import { DatabaseSync } from 'node:sqlite'
 import worker, { locate, parseAgent } from '../../worker/agi.js'
+import { VPN } from '../../worker/vpn-index.js'
+import { retag } from './retag_vpn.mjs'
 
 const sql = new DatabaseSync(':memory:')
-sql.exec(readFileSync(new URL('../../worker/agi-migrations/0001_visits.sql', import.meta.url), 'utf8'))
+const migrations = new URL('../../worker/agi-migrations/', import.meta.url)
+for (const file of readdirSync(migrations).sort()) sql.exec(readFileSync(new URL(file, migrations), 'utf8'))
 // The part of D1's API the Worker uses.
 const prepare = (query) => ({
   bind: (...values) => ({
@@ -77,7 +80,7 @@ assert.equal(map.total, 7)
 assert.equal(map.places.length, 4)
 assert.equal(map.places.find((p) => p.city === 'Lisbon').visits, 2)
 assert.deepEqual(new Set(map.places.map((p) => p.precision)), new Set(['city', 'region', 'country']))
-assert.deepEqual(Object.keys(map.places[0]).sort(), ['city', 'country', 'last', 'lat', 'lon', 'precision', 'region', 'visits'])
+assert.deepEqual(Object.keys(map.places[0]).sort(), ['city', 'country', 'last', 'lat', 'lon', 'precision', 'region', 'visits', 'vpn'])
 // Someone from a new place must find themselves on the map they are being sent to.
 await visit({ cf: { ...LISBON, city: 'Porto', region: 'Porto' } })
 const porto = async () => (await (await visit({ path: '/map.json' })).json()).places.find((p) => p.city === 'Porto')?.visits
@@ -88,6 +91,24 @@ kept.clear()
 assert.equal(await porto(), 2)
 kept.clear()
 console.log('ok: the map groups places, skips unknown and old ones, and exposes nothing private')
+
+// VPNs: known by their network, not their city. Plain hosting is not called a VPN.
+const M247 = { ...LISBON, city: 'Frankfurt', region: 'Hesse', country: 'DE', asn: 9009 }
+await visit({ cf: M247 })
+await visit({ cf: { ...M247, asn: 24940 } })
+const tagged = () => sql.prepare("SELECT n, vpn FROM places WHERE city = 'Frankfurt'").get()
+assert.deepEqual({ ...tagged() }, { n: 2, vpn: 1 })
+assert.equal(sql.prepare('SELECT COUNT(*) AS n FROM visits WHERE vpn IS NOT NULL').get().n, 1)
+const shown = (await (await visit({ path: '/map.json' })).json()).places.find((p) => p.city === 'Frankfurt')
+assert.equal(shown.vpn, 1)
+assert.ok(!JSON.stringify(shown).includes('M247'), 'the public map names a network')
+kept.clear()
+for (const asn of [14061, 24940, 16509, 396982, 13335]) assert.ok(!VPN.has(asn), `AS${asn} is general hosting`)
+// Older visits are tagged again when the index changes, as often as you like.
+sql.exec('UPDATE visits SET vpn = NULL; UPDATE places SET vpn = 0')
+for (let i = 0; i < 2; i++) sql.exec(retag())
+assert.deepEqual({ ...tagged() }, { n: 2, vpn: 1 })
+console.log('ok: VPN networks are tagged, hosting is not, and old visits can be re-tagged')
 
 sql.prepare("INSERT INTO visits (ts, precision) VALUES ('2020-01-01T00:00:00.000Z', 'unknown')").run()
 const before = count('visits')

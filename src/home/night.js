@@ -15,7 +15,7 @@ import { createDirector } from './ronin-director.js'
 import { createHeroText } from './hero-text.js'
 import { createHologram, RADIUS } from './hologram.js'
 import { createFloater } from './swim.js'
-import { loadMap } from './vibes-geo.js'
+import { arrangeLabels, loadMap } from './vibes-geo.js'
 
 const LERP = 0.08 // displayed values chase their targets; the "butter"
 
@@ -252,6 +252,49 @@ export async function mount(el, onFirstFrame) {
   let phase = null
   let afloat = false
   let asked = false
+
+  // Place names (vibes.jsx) follow the tips of their beams. Where each sits beside its tip
+  // is settled once per size, not per frame, or they would hop about as the table sways.
+  const tip = new THREE.Vector3()
+  let arranged = ''
+  let named = []
+  function label(box, w, h) {
+    const names = vibesBox.querySelectorAll('.vibes-labels > li')
+    if (!names.length || names.length !== holo.count) return // the page and the scene load the counts separately
+    const at = (i) => {
+      holo.tip(i, tip).project(camera)
+      return [((tip.x + 1) / 2) * w - box.left, ((1 - tip.y) / 2) * h - box.top]
+    }
+    const key = `${names.length} ${Math.round(box.width)} ${Math.round(box.height)}`
+    if (key !== arranged) {
+      arranged = key
+      const tips = [...names].map((li, i) => {
+        const [x, y] = at(i)
+        const { offsetWidth, offsetHeight } = li.lastElementChild
+        return { x, y, w: offsetWidth, h: offsetHeight, weight: Number(li.dataset.visits) }
+      })
+      // The key's items, not its box: on phones that box is padded across the whole map.
+      const blocked = [...vibesBox.querySelectorAll('.vibes-cat, .vibes-alert, .vibes-data, .vibes-key li')].map((el) => {
+        const r = el.getBoundingClientRect()
+        return { x: r.left - box.left, y: r.top - box.top, w: r.width, h: r.height }
+      })
+      const spots = arrangeLabels(tips, box, blocked, box.width < 600 ? 6 : 12)
+      named = spots.flatMap((spot, i) => {
+        names[i].toggleAttribute('data-off', !spot)
+        if (!spot) return []
+        // The leader line runs from the tip to the near edge of the name.
+        const dx = spot.dx > 0 ? spot.dx - 3 : spot.dx + tips[i].w + 3
+        const dy = spot.dy + tips[i].h / 2
+        names[i].style.cssText = `--dx:${spot.dx}px;--dy:${spot.dy}px;--long:${Math.hypot(dx, dy)}px;--turn:${Math.atan2(dy, dx)}rad`
+        return [[names[i], i]]
+      })
+    }
+    for (const [li, i] of named) {
+      const [x, y] = at(i)
+      li.style.translate = `${x.toFixed(1)}px ${y.toFixed(1)}px`
+    }
+  }
+
   function project(t, dt, w, h) {
     const box = vibesBox.getBoundingClientRect()
     const near = box.width > 0 && box.bottom > -h && box.top < 2 * h
@@ -278,6 +321,7 @@ export async function mount(el, onFirstFrame) {
       phase = vibesBox.dataset.phase = now // home.css shows the matching readouts
       if (now !== 'watch') floater?.look(now === 'bloom' ? 'visitor' : 'map', t)
     }
+    label(box, w, h)
     return true
   }
   function float(t, dt, w, h) {
