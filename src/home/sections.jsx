@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { Pin } from './pin.jsx'
 import { mountStudio } from './studio.js'
 
 // Observational captions only — rename or rewrite these in your own words.
@@ -141,6 +142,7 @@ export function Lab({ webgl2 }) {
       <h2 id="lab-title" className="section-title">Lab</h2>
       <p className="mt-4 text-xl leading-snug">Mostly games.</p>
 
+      <Pin id="tumbler" name="Tumbler">
       <article className="game game--tumbler">
         <Screen {...watch('tumbler')} />
         <div className="game-info">
@@ -159,7 +161,9 @@ export function Lab({ webgl2 }) {
           </div>
         </div>
       </article>
+      </Pin>
 
+      <Pin id="vertigo" name="Vertigo">
       <article className="game game--vertigo">
         <div className="game-info">
           <Name>Vertigo</Name>
@@ -176,7 +180,9 @@ export function Lab({ webgl2 }) {
         </div>
         <Screen {...watch('vertigo')} />
       </article>
+      </Pin>
 
+      <Pin id="mutie" name="Mutie Patooties">
       <article className="game game--mutie">
         <div className="game-info">
           <Name>Mutie Patooties</Name>
@@ -195,7 +201,9 @@ export function Lab({ webgl2 }) {
           ))}
         </div>
       </article>
+      </Pin>
 
+      <Pin id="mittenmoor" name="Mittenmoor">
       <article className="game game--mittenmoor">
         <Screen {...watch('mittenmoor')} />
         <div className="game-info">
@@ -209,8 +217,10 @@ export function Lab({ webgl2 }) {
           </div>
         </div>
       </article>
+      </Pin>
 
       {webgl2 && (
+        <Pin id="orbius" name="Orbius">
         <article className="game game--orbius">
           <div className="game-info">
             <Name>Orbius</Name>
@@ -228,6 +238,7 @@ export function Lab({ webgl2 }) {
             <img src="/play/orbius.webp" width="1200" height="630" alt="" loading="lazy" />
           </a>
         </article>
+        </Pin>
       )}
       {reel}
       {stills}

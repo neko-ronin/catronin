@@ -4,6 +4,7 @@ import { createRoot } from 'react-dom/client'
 import { canEnhance, hasWebGL2, whenIdle } from '../enhance.jsx'
 import { Lab, Orbography } from './sections.jsx'
 import { GoodVibes } from './vibes.jsx'
+import { Rail } from './pin.jsx'
 import './home.css'
 import '../tumbler-gate.js'
 
@@ -149,6 +150,7 @@ function App() {
         <GoodVibes />
         <Lab webgl2={webgl2} />
       </main>
+      <Rail />
 
       <footer className="wrap relative z-10 flex flex-wrap justify-between gap-3 py-10 text-sm text-muted">
         <span>catronin.com</span>

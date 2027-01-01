@@ -2,6 +2,7 @@
 // (hologram.js) and these are its readouts. Night only: home.css hides the section on
 // paper and wherever the 3D scene cannot run.
 import { useEffect, useRef, useState } from 'react'
+import { Pin } from './pin.jsx'
 import { loadMap, placeName, shortName, tagOf } from './vibes-geo.js'
 
 const fullName = (p) => placeName(p) + (tagOf(p) && ` (${tagOf(p)})`)
@@ -52,6 +53,7 @@ export function GoodVibes() {
   return (
     <section id={ID} ref={section} className="vibes" aria-label="Good Vibes map">
       <div className="wrap">
+        <Pin id="vibes-map" name="Good Vibes">
         <div className="vibes-stage">
           <div className="vibes-cat" aria-hidden="true" />
           {/* Pinned to the beams by night.js, which drops data-off from those it has room for,
@@ -78,6 +80,7 @@ export function GoodVibes() {
             <li><i style={{ '--n': 3 }} />Country</li>
           </ul>
         </div>
+        </Pin>
         {places.length > 1 && (
           <p className="vibes-places">
             <span className="text-muted">Also heard from </span>

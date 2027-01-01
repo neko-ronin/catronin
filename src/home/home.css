@@ -580,6 +580,88 @@
     flex-basis: 100%;
   }
 }
+/* ── Pins ── a .pin-frame locks to the screen while --hold worth of page scrolls by, then
+   lets go. The hold is a spacer, not padding: a sticky box only travels inside its
+   parent's content box. Without a --hold, all of this does nothing. */
+.pin::after {
+  content: '';
+  display: block;
+  height: var(--hold, 0px);
+}
+.pin-frame {
+  position: sticky;
+  top: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .vibes .pin {
+    --hold: 80svh;
+  }
+  .vibes .pin-frame {
+    display: grid;
+    align-items: center;
+    min-height: 100svh;
+  }
+}
+/* The rail: a tick for each pin, filling as its hold runs out. It lives in the page's
+   side gutter, so it is only as wide as that. */
+.rail {
+  position: fixed;
+  z-index: 20;
+  top: 50%;
+  right: 0;
+  translate: 0 -50%;
+  visibility: hidden;
+  opacity: 0;
+  transition: opacity 0.3s ease, visibility 0.3s;
+}
+.rail[data-on] {
+  visibility: visible;
+  opacity: 1;
+}
+.rail a {
+  position: relative;
+  display: block;
+  width: 1rem;
+  height: 3rem;
+}
+.rail a[hidden] {
+  display: none;
+}
+.rail a::before,
+.rail a::after {
+  content: '';
+  position: absolute;
+  inset: 3px calc(50% - 1.5px);
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--fg) 28%, transparent);
+}
+.rail a::after {
+  background: var(--accent);
+  transform: scaleY(var(--p, 0));
+  transform-origin: top;
+}
+.rail span {
+  position: absolute;
+  top: 50%;
+  right: 100%;
+  translate: 0 -50%;
+  padding: 0.2rem 0.6rem;
+  background: var(--fg);
+  color: var(--bg);
+  font-size: 0.875rem;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+}
+.rail a:is(:hover, :focus-visible) span {
+  opacity: 1;
+}
+@media (min-width: 640px) {
+  .rail a {
+    width: 2rem;
+  }
+}
+
 /* ── Lab ── a game showcase: footage first, each game with its own staging. */
 .lab {
   padding-block: 7rem 6rem;
@@ -699,6 +781,33 @@
   }
   .game--mittenmoor .game-name {
     font-size: clamp(3rem, 5.6vw, 5rem);
+  }
+}
+
+/* Each game holds the screen where one fits on it whole. Footage gives up height to make
+   room for the words; the viewer still shows all of it. */
+@media (min-width: 900px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
+  .lab .pin {
+    --hold: 60svh;
+  }
+  .lab .pin-frame {
+    display: grid;
+    align-items: center;
+    min-height: 100svh;
+    padding-block: 2rem;
+  }
+  .lab .game {
+    margin-top: 0;
+  }
+  .game--tumbler .screen > * {
+    max-height: calc(100svh - 25rem);
+    object-fit: cover;
+  }
+  .game--vertigo .screen {
+    max-width: min(26rem, (100svh - 5rem) * 9 / 16);
+  }
+  .game--mutie .game-info p {
+    max-width: 34ch; /* held here, a longer line would sit on the night's glass specimen */
   }
 }
 
