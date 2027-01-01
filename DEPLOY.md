@@ -43,6 +43,34 @@ is a single click and TLS is issued automatically.
     npm run dev             # local dev server with hot reload
     npm run build && npm run deploy
 
+## 7. The Good Vibes map (agi.catronin.com)
+
+A second, tiny Worker (`worker/agi.js`, `wrangler.agi.jsonc`) redirects agi.catronin.com to
+the map on the home page and logs the visit in a D1 database. First time only:
+
+    npx wrangler d1 create catronin-agi
+
+Add the `database_id` it prints to the entry in `wrangler.agi.jsonc`, then:
+
+    npx wrangler d1 migrations apply catronin-agi --remote -c wrangler.agi.jsonc
+
+Deploy it, before the home page that reads from it. This also creates the subdomain:
+
+    npm run deploy:agi
+
+Locally, run `npm run dev:agi` beside `npm run dev`; vite passes the map's requests to it.
+
+Look at the log (nothing but `/map.json`, which has only places and counts, is public):
+
+    npx wrangler d1 execute catronin-agi --remote -c wrangler.agi.jsonc --command "SELECT browser, os, COUNT(*) AS visits FROM visits GROUP BY 1, 2 ORDER BY 3 DESC"
+
+Free plan, per day for the whole account: 100,000 Worker requests (shared with the site's
+videos), 100,000 D1 rows written (two per visit) and 5 million read. Past a limit, requests
+fail until midnight UTC; nothing is billed.
+
+Rebuild its parts: `python3 tools/vibes/bake_land.py <three.js earth_specular_2048.jpg>`
+(coastlines) and `node tools/cat/extract_swim.mjs` (Ronin's underwater pose, from Tumbler).
+
 ## Notes
 
 - `wrangler.jsonc` sets `assets.directory = "./dist"` and `not_found_handling =

@@ -3,6 +3,7 @@
 //   specimen: three.js glass dodecahedron holding Orbius's Goddess Egg silk
 //   title:    the hero's "CAT RONIN" as physical letters (hero-text.js)
 //   ronin:    Cat Ronin sitting on them (ronin.js, ronin-director.js)
+//   vibes:    further down, the Good Vibes hologram (hologram.js), him afloat beside it (swim.js)
 // All read one lerped scroll clock (progress 0..1) and a lerped pointer.
 import * as THREE from 'three/webgpu'
 import { createRenderer } from '../enhance.jsx'
@@ -12,6 +13,9 @@ import eggBundle from './goddess-egg.bundle.json'
 import { loadRonin } from './ronin.js'
 import { createDirector } from './ronin-director.js'
 import { createHeroText } from './hero-text.js'
+import { createHologram, RADIUS } from './hologram.js'
+import { createFloater } from './swim.js'
+import { loadMap } from './vibes-geo.js'
 
 const LERP = 0.08 // displayed values chase their targets; the "butter"
 
@@ -187,6 +191,20 @@ export async function mount(el, onFirstFrame) {
     ronin.play('sit')
   }
 
+  // The hologram further down the page, and where he floats beside it.
+  const vibesBox = document.querySelector('.vibes-stage')
+  const catBox = document.querySelector('.vibes-cat')
+  const holo = vibesBox && (await createHologram().catch((err) => {
+    console.warn('[night] hologram unavailable, keeping the paper chart:', err)
+    return null
+  }))
+  const floater = ronin && createFloater(ronin)
+  if (holo) {
+    scene.add(holo.object)
+    document.documentElement.dataset.holo = ''
+  }
+  step('hologram')
+
   scene.add(new THREE.HemisphereLight('#c9c3ff', '#2a2433', 0.9), new THREE.AmbientLight('#8a86a8', 0.4))
   const key = new THREE.DirectionalLight('#ffe2b0', 1)
   key.position.copy(KEY_DIR).multiplyScalar(6)
@@ -210,13 +228,76 @@ export async function mount(el, onFirstFrame) {
   addEventListener('pointermove', onMove, { passive: true })
   onScroll()
 
-  // Viewport pixel -> the plane z = 0, where the letters' front faces are pinned.
+  // Viewport pixel -> a plane facing the camera; z = 0 is where the letters' front faces are pinned.
   const ray = new THREE.Vector3()
-  const toPlane = (px, py, w, h) => {
+  const toPlane = (px, py, w, h, z = 0) => {
     ray.set((px / w) * 2 - 1, 1 - (py / h) * 2, 0.5).unproject(camera).sub(camera.position).normalize()
-    return camera.position.clone().addScaledVector(ray, -camera.position.z / ray.z)
+    return camera.position.clone().addScaledVector(ray, (z - camera.position.z) / ray.z)
   }
   const pxToWorld = (h) => (2 * camera.position.z * Math.tan((camera.fov * Math.PI) / 360)) / h
+
+  // The key light rides along so its shadow map is spent on him.
+  function lightUp(s) {
+    key.target.position.copy(ronin.object.position)
+    key.position.copy(ronin.object.position).addScaledVector(KEY_DIR, 6)
+    key.target.updateMatrixWorld()
+    const r = 1.7 * s
+    Object.assign(key.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 1, far: 12 })
+    key.shadow.camera.updateProjectionMatrix()
+  }
+
+  // The hologram, pinned to its box on the page while any of it is on screen. Returns
+  // whether it is, because then he is there and not up on the title.
+  const CAT_Z = 1.5 // in front of the table's near rim
+  let phase = null
+  let afloat = false
+  let asked = false
+  function project(t, dt, w, h) {
+    const box = vibesBox.getBoundingClientRect()
+    const near = box.width > 0 && box.bottom > -h && box.top < 2 * h
+    if (near && !asked) {
+      asked = true
+      loadMap().then((map) => holo.setPlaces(map.places)).catch((err) => console.warn('[night] no visitor map:', err))
+    }
+    const inView = box.width > 0 && box.bottom > 0 && box.top < h
+    if (inView !== holo.object.visible) {
+      holo.object.visible = inView
+      if (!inView) {
+        holo.reset()
+        phase = null
+        delete vibesBox.dataset.phase
+      }
+    }
+    if (!inView) return false
+    // Seen in perspective, the tilted table comes out about 0.8 as tall as it is wide.
+    const s = Math.min(box.width / (2.1 * RADIUS), box.height / (1.78 * RADIUS)) * pxToWorld(h)
+    holo.object.position.copy(toPlane(box.left + box.width / 2, box.top + box.height * 0.51, w, h))
+    holo.object.scale.setScalar(s)
+    const now = holo.tick(t, dt, shown.pointer)
+    if (now !== phase) {
+      phase = vibesBox.dataset.phase = now // home.css shows the matching readouts
+      if (now !== 'watch') floater?.look(now === 'bloom' ? 'visitor' : 'map', t)
+    }
+    return true
+  }
+  function float(t, dt, w, h) {
+    if (!afloat) {
+      afloat = true
+      floater.start(t)
+    }
+    const box = catBox.getBoundingClientRect()
+    const scale = ((box.height * pxToWorld(h)) / 1.9) * (1 - CAT_Z / camera.position.z)
+    const { x, y, z } = toPlane(box.left + box.width / 2, box.bottom, w, h, CAT_Z)
+    ronin.object.visible = true
+    ronin.object.position.set(x, y, z)
+    lightUp(scale)
+    floater.tick(t, dt, { x, y, z, scale })
+  }
+  function land() {
+    afloat = false
+    floater.stop()
+    cast.reset()
+  }
 
   // He sits on the "I" of "RONIN", knees over the edge, shins against the face.
   const headScreen = new THREE.Vector3()
@@ -237,14 +318,7 @@ export async function mount(el, onFirstFrame) {
     ronin.object.position.set(edge.x, edge.y - SEAT * s, edge.z - HIPS_BACK * s)
     ronin.object.rotation.y = 0.12
 
-    // The key light rides along so its shadow map is spent on him.
-    key.target.position.copy(ronin.object.position)
-    key.position.copy(ronin.object.position).addScaledVector(KEY_DIR, 6)
-    key.target.updateMatrixWorld()
-    const r = 1.7 * s
-    Object.assign(key.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 1, far: 12 })
-    key.shadow.camera.updateProjectionMatrix()
-
+    lightUp(s)
     ronin.bone('head').getWorldPosition(headScreen).project(camera)
     pointerNdc.x = target.pointer[0] * 2
     pointerNdc.y = -target.pointer[1] * 2
@@ -293,7 +367,12 @@ export async function mount(el, onFirstFrame) {
     if (title) {
       const since = openAt === null ? -1 : t - openAt
       title.layout((px, py) => toPlane(px, py, w, h), pxToWorld(h), since < 0 ? 0 : easeOutCubic(clamp01((since - RISE_AT) / RISE_FOR)))
-      if (ronin) sit(t, dt, since)
+    }
+    const beside = holo ? project(t, dt, w, h) : false
+    if (ronin && beside) float(t, dt, w, h)
+    else if (ronin) {
+      if (afloat) land()
+      sit(t, dt, openAt === null ? -1 : t - openAt)
     }
 
     // Card faces the camera; the brain's own rotation follows the glass instead.
@@ -337,10 +416,11 @@ export async function mount(el, onFirstFrame) {
     brain.render(0)
     renderer.render(scene, camera)
     if (ronin) ronin.object.visible = false
+    if (holo) holo.object.visible = false
     if (renderer.backend.isWebGPUBackend) await renderer.backend.device.queue.onSubmittedWorkDone()
     step('warm')
   })
-  if (import.meta.env.DEV) window.__night = { THREE, scene, camera, title, ronin } // console debugging only
+  if (import.meta.env.DEV) window.__night = { THREE, scene, camera, title, ronin, holo } // console debugging only
 
   return {
     backend: handle.backend,
@@ -353,7 +433,8 @@ export async function mount(el, onFirstFrame) {
         seated = false
         if (ronin) {
           ronin.object.visible = false
-          cast.reset()
+          if (afloat) land()
+          else cast.reset()
         }
       } else wantOpen = true
     },
@@ -361,11 +442,13 @@ export async function mount(el, onFirstFrame) {
       removeEventListener('scroll', onScroll)
       removeEventListener('pointermove', onMove)
       delete document.documentElement.dataset.text3d
+      delete document.documentElement.dataset.holo
       handle.dispose()
       pmrem.dispose()
       brain.dispose()
       ronin?.dispose()
       title?.dispose()
+      holo?.dispose()
       map.dispose()
       sky?.dispose()
       el.replaceChildren()

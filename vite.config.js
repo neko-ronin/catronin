@@ -8,6 +8,8 @@ const page = (p) => fileURLToPath(new URL(p, import.meta.url))
 
 export default defineConfig({
   plugins: [react(), tailwindcss(), wgslVitePlugin({ minify: true })],
+  // The Good Vibes map's counts, from `npm run dev:agi`.
+  server: { proxy: { '/agi': { target: 'http://127.0.0.1:8788', rewrite: (path) => path.slice(4) } } },
   build: {
     rollupOptions: {
       input: {

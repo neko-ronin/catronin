@@ -12,6 +12,8 @@ import {
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js'
 import { createAimLayer } from './aim-layer.js'
+import { createSwimLayer } from './swim.js'
+import swimClip from './swim.clip.json'
 
 // ── The wash ──
 // Three light bands with a soft terminator, the way a wash sits on paper rather
@@ -205,7 +207,7 @@ export async function loadRonin(url = '/cat/ronin.glb', { fur = 4, furLength = 0
     new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(url),
     fetch(url.replace(/\.glb$/, '.clips.json')).then((r) => r.json()),
   ])
-  const loops = new Set(manifest.filter((c) => c.loop).map((c) => c.name))
+  const loops = new Set([...manifest.filter((c) => c.loop).map((c) => c.name), 'swim'])
   // The ink line is a fixed weight on screen, so widen the hull by the view
   // depth instead of a constant world offset -- otherwise the line fattens as
   // he comes forward and thins as the camera pulls back. `inkScale` is
@@ -296,7 +298,9 @@ export async function loadRonin(url = '/cat/ronin.glb', { fur = 4, furLength = 0
   const aims = createAimLayer(rest)
 
   const mixer = new THREE.AnimationMixer(gltf.scene)
-  const clips = Object.fromEntries(gltf.animations.map((c) => [c.name, mixer.clipAction(c)]))
+  const clips = Object.fromEntries([...gltf.animations, THREE.AnimationClip.parse(swimClip)].map((c) => [c.name, mixer.clipAction(c)]))
+  const swim = createSwimLayer(gltf.scene)
+  let strokes = null
   let current = null
   let currentName = null
   const worldScale = new THREE.Vector3()
@@ -339,7 +343,9 @@ export async function loadRonin(url = '/cat/ronin.glb', { fur = 4, furLength = 0
     // Advances the clip, then layers the aims on top (see aim-layer.js).
     update(dt) {
       aims.undo()
+      swim.restore()
       mixer.update(dt)
+      if (strokes) swim.apply(strokes)
       aims.apply()
       // The ink hull is a child of its part, so the model's own world scale is
       // exactly the factor between a local offset and a world one.
@@ -348,6 +354,10 @@ export async function loadRonin(url = '/cat/ronin.glb', { fur = 4, furLength = 0
     },
     // Extra rotation for a bone in character axes, in degrees; null clears it.
     aim: (bone, rotation) => aims.set(bone, rotation),
+    // Limbs, spine and tail laid over the clip (swim.js); null for the clip alone.
+    pose(turns) {
+      strokes = turns
+    },
     // Name of the clip playing now (follows `then` hand-offs).
     get clip() {
       return currentName

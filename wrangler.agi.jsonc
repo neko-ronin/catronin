@@ -1,0 +1,15 @@
+{
+  // agi.catronin.com: a redirect to the home page's Good Vibes map, plus its visitor log.
+  // Separate from wrangler.jsonc so the home page itself stays a free static asset.
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "catronin-agi",
+  "main": "./worker/agi.js",
+  "compatibility_date": "2026-09-24",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "agi.catronin.com", "custom_domain": true }],
+  "d1_databases": [{ "binding": "DB", "database_name": "catronin-agi", "database_id": "6024e5d0-063a-4915-86c3-34d1bc26e96e", "migrations_dir": "./worker/agi-migrations" }],
+  "triggers": { "crons": ["17 4 * * *"] },
+  // Our own log lines only: per-request logs would keep visitors' addresses.
+  "observability": { "enabled": true, "logs": { "invocation_logs": false } }
+}

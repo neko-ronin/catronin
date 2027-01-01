@@ -1,0 +1,61 @@
+// Checks the Good Vibes map's geography and schedule, and the swim borrowed from Tumbler.
+//   node tools/vibes/check_vibes.mjs
+import assert from 'node:assert/strict'
+import { existsSync } from 'node:fs'
+import { fileURLToPath } from 'node:url'
+import { Bone, Group, Quaternion } from 'three/webgpu'
+import { CYCLE, FLIGHT, SILOS, launches, phaseAt, placeName, project } from '../../src/home/vibes-geo.js'
+import { createSwimLayer, paddle } from '../../src/home/swim.js'
+
+assert.deepEqual(project(84, -180), [0, 0])
+assert.deepEqual(project(-58, 180), [1, 1])
+assert.deepEqual(project(-90, 0), [0.5, 1]) // Antarctica is off the map: pinned to its edge
+const place = (i) => ({ lat: i, lon: i, country: 'PT', region: '', city: `C${i}`, precision: 'city' })
+assert.equal(placeName({ city: 'Lisbon', region: 'Lisbon', country: 'PT' }), 'Lisbon, Portugal')
+assert.equal(placeName({ city: '', region: '', country: 'KE' }), 'Kenya')
+console.log('ok: places land where they should')
+
+for (const n of [0, 1, 9, 16, 200]) {
+  const arcs = launches(Array.from({ length: n }, (_, i) => place(i)))
+  assert.ok(arcs.length >= 10 && arcs.length <= 16, `${n} places gave ${arcs.length} launches`)
+  arcs.slice(0, n).forEach(({ to }, i) => assert.deepEqual(to, [i, i])) // real visitors first
+  for (const { from, start } of arcs) {
+    assert.ok('satellite' in from || SILOS[from.silo])
+    assert.equal(phaseAt(start), 'launch')
+    assert.ok(start + FLIGHT + 8 <= CYCLE, 'a flower would be cut off by the next show') // 8 s: hologram.js
+  }
+}
+assert.deepEqual([0, 3, 6, 12, 20, CYCLE + 3].map(phaseAt), ['watch', 'alert', 'launch', 'bloom', 'watch', 'alert'])
+console.log('ok: every show finishes before the next, with or without visitors')
+
+// The layer must leave no trace, or he slowly winds himself into a knot.
+const model = new Group()
+const chain = ['hips', 'spine', 'head', 'upper_armL', 'forearmL'].map((name) => Object.assign(new Bone(), { name }))
+chain.reduce((parent, bone) => (parent.add(bone), bone.position.set(0, 0.2, 0), bone), model)
+chain[1].quaternion.setFromAxisAngle({ x: 1, y: 0, z: 0 }, 0.3)
+const rest = chain.map((b) => b.quaternion.clone())
+const layer = createSwimLayer(model)
+let moved = 0
+for (let i = 0; i < 240; i++) {
+  layer.restore()
+  chain.forEach((b, k) => assert.ok(b.quaternion.equals(rest[k]), `${b.name} drifted by frame ${i}`))
+  layer.apply(paddle(i * 0.05))
+  moved = Math.max(moved, new Quaternion().copy(chain[3].quaternion).angleTo(rest[3]))
+}
+assert.ok(moved > 0.2, 'the swim moved nothing')
+console.log('ok: 240 frames of paddling leave his bones where the clip put them')
+
+// Same strokes as the game, wherever Tumbler is checked out next door.
+const diver = fileURLToPath(new URL('../../../tumbler/client/web/src3d/diver.js', import.meta.url))
+if (existsSync(diver)) {
+  const { diverTurns } = await import(diver)
+  for (const stroke of [0, 1, 2.5, 4, 9]) {
+    const theirs = diverTurns({ phase: 'hover', stroke, w: 1 })
+    const ours = paddle(stroke)
+    for (const [name, turn] of Object.entries(theirs)) {
+      const mine = ours[name.replace('.', '')]
+      ;(turn.aim ?? turn).forEach((v, k) => assert.ok(Math.abs(v - (mine.aim ?? mine.turn)[k]) < 1e-3, `${name} differs from Tumbler at ${stroke}`))
+    }
+  }
+  console.log("ok: matches Tumbler's diver.js")
+} else console.log("skipped: no Tumbler checkout to compare the swim with")

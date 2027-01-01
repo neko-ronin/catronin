@@ -17,11 +17,13 @@
   },
   "scripts": {
     "dev": "vite",
+    "dev:agi": "wrangler d1 migrations apply catronin-agi --local -c wrangler.agi.jsonc && wrangler dev -c wrangler.agi.jsonc --port 8788",
     "build": "vite build",
     "preview": "vite preview",
     "deploy": "vite build && wrangler deploy",
+    "deploy:agi": "wrangler deploy -c wrangler.agi.jsonc",
     "login": "wrangler login",
     "cat": "tools/cat/build.sh",
-    "test": "node tools/cat/check_aims.mjs && node tools/cat/check_director.mjs && python3 tools/cat/slim.py"
+    "test": "node tools/cat/check_aims.mjs && node tools/cat/check_director.mjs && python3 tools/cat/slim.py && node tools/vibes/check_agi.mjs && node tools/vibes/check_vibes.mjs"
   }
 }

@@ -3,6 +3,7 @@ import { flushSync } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import { canEnhance, hasWebGL2, whenIdle } from '../enhance.jsx'
 import { Lab, Orbography } from './sections.jsx'
+import { GoodVibes } from './vibes.jsx'
 import './home.css'
 import '../tumbler-gate.js'
 
@@ -145,6 +146,7 @@ function App() {
         </section>
 
         <Orbography orbius={webgl2} />
+        <GoodVibes />
         <Lab webgl2={webgl2} />
       </main>
 
