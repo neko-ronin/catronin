@@ -7,12 +7,13 @@ import {
   abs, atan, attribute, color, cos, exp, float, floor, fract, fwidth, hash, instanceIndex, length, max, min, mix,
   saturate, screenCoordinate, sin, smoothstep, step, texture, time, uniform, uv, vec2, vec3,
 } from 'three/tsl'
-import { BLOCK, CYCLE, FLIGHT, LAND, NORTH, SATELLITES, SILOS, SOUTH, TILE, launches, phaseAt, project } from './vibes-geo.js'
+import { BLOCK, CYCLE, FLIGHT, LAND, NORTH, SATELLITES, SILOS, SOUTH, TILE, WAKE, launches, phaseAt, project, willAt } from './vibes-geo.js'
 
 const W = 3.6
 const H = (NORTH - SOUTH) / 100
 const TAU = Math.PI * 2
-export const RADIUS = 2.12 // of the outer ring: what night.js fits into the page's box
+export const RADIUS = 2.12 // of the table: what night.js fits into the page's box
+export const LEAN = 0.98 // the table's tilt away from the viewer, in radians
 
 // The site's night colours: its cool rim light, pushed towards cyan, and its ember.
 const COOL = color('#3db4ff')
@@ -53,6 +54,11 @@ export async function createHologram() {
   const table = new THREE.Group() // tilted and turned by night.js's clock
   const group = new THREE.Group()
   group.add(table)
+  // All of it after the brain's glass: behind that it is simply out of sight. Refracted, this
+  // much added light goes past what the glass can sample and comes out as black specks.
+  // (Every nested group needs telling: three sorts by the nearest one.)
+  const afterGlass = (g) => Object.assign(g, { renderOrder: 1 })
+  afterGlass(table)
   const disposables = [land]
   const add = (geometry, material, parent = table) => {
     const mesh = new THREE.Mesh(geometry, material)
@@ -118,25 +124,15 @@ export async function createHologram() {
     })).position.z = 0.03
   }
 
-  // ── The table's rings ── degrees, sectors and a slow radar hand, in one quad.
+  // ── The radar hand ── a slow sweep of light round the table.
   {
     const q = uv().sub(0.5).mul(2 * RADIUS)
     const r = length(q)
     const turn = atan(q.y, q.x).div(TAU).add(0.5)
-    const ticks = (n, width, spin) => smoothstep(width, width * 0.6, abs(fract(turn.add(time.mul(spin)).mul(n)).sub(0.5)))
-    const span = (a, b) => smoothstep(a - 0.006, a, r).mul(smoothstep(b + 0.006, b, r))
-    const arcs = step(0.35, fract(turn.mul(3).sub(time.mul(0.02))))
     const hand = fract(turn.add(time.mul(0.06))).pow(9).mul(smoothstep(RADIUS, 1.2, r)).mul(smoothstep(0.1, 0.9, r))
-    const rings = band(r.sub(1.98), 0.006).mul(0.9)
-      .add(band(r.sub(2.0), 0.07).mul(0.2)) // its glow in the glass
-      .add(span(2.0, 2.035).mul(ticks(180, 0.16, 0.002)).mul(0.55))
-      .add(span(2.0, 2.075).mul(ticks(36, 0.05, 0.002)).mul(0.9))
-      .add(span(1.9, 1.94).mul(arcs).mul(0.45))
-      .add(span(2.09, 2.11).mul(step(0.5, fract(turn.mul(8).add(time.mul(0.03))))).mul(mix(0.5, 1, alert)))
-      .add(hand.mul(0.16))
     add(new THREE.PlaneGeometry(2 * RADIUS, 2 * RADIUS), light(THREE.MeshBasicNodeMaterial, {
       colorNode: mood,
-      opacityNode: saturate(rings.mul(smoothstep(0.1, 0.6, on))),
+      opacityNode: saturate(hand.mul(0.16).mul(smoothstep(0.1, 0.6, on))),
     })).position.z = -0.03
   }
 
@@ -153,24 +149,63 @@ export async function createHologram() {
     })).position.z = 0.01
   }
 
-  // ── The projector ── a lens under the table, throwing the light up to its rim.
+  // ── The projection ── light the brain throws down onto the table, rose where it leaves
+  // the glass and the map's own blue where it lands.
+  const source = uniform(new THREE.Vector3(0, 0, 1.4)) // the brain, in map space
+  const beam = uniform(0) // how far down its light has got
+  const gather = uniform(0)
+  const surge = uniform(0)
   {
-    const up = uv().y
-    const around = uv().x
-    const rays = hash(floor(around.mul(90))).mul(0.7).add(0.3)
-    const lines = sin(up.mul(150).sub(time.mul(5))).mul(0.25).add(0.75)
-    const cone = add(new THREE.CylinderGeometry(1.98, 0.2, 0.95, 96, 1, true), light(THREE.MeshBasicNodeMaterial, {
-      colorNode: mood,
-      opacityNode: saturate(up.oneMinus().pow(1.6).mul(0.2).mul(rays).mul(lines).mul(smoothstep(0, 0.4, on))),
+    const around = uv().x.mul(TAU)
+    const down = uv().y.oneMinus()
+    const rim = vec3(cos(around), sin(around), 0)
+    const rays = hash(floor(uv().x.mul(90))).mul(0.7).add(0.3)
+    const lines = sin(down.mul(70).sub(time.mul(6))).mul(0.25).add(0.75) // running down, away from it
+    const lit = smoothstep(beam.add(0.02), beam.sub(0.06), down).mul(smoothstep(0, 0.05, beam))
+    const edge = band(down.sub(beam), 0.05).mul(beam.oneMinus()).mul(step(0.01, beam)) // the light's leading edge
+    const wave = band(down.sub(surge.oneMinus().mul(1.2)), 0.07).mul(surge).mul(step(0.99, beam))
+    add(new THREE.CylinderGeometry(1, 1, 1, 96, 1, true), light(THREE.MeshBasicNodeMaterial, {
+      positionNode: mix(source.add(rim.mul(0.12)), rim.mul(1.98), down),
+      colorNode: mix(ROSE, mood, smoothstep(0.1, 0.85, down)),
+      opacityNode: saturate(down.oneMinus().pow(1.7).mul(0.34).add(0.035).mul(rays).mul(lines).mul(lit).add(edge.mul(0.5)).add(wave.mul(0.35))),
     }))
-    cone.rotation.x = Math.PI / 2
-    cone.position.z = -0.5
-    const r = length(uv().sub(0.5)).mul(2)
-    const lens = exp(r.mul(-5)).add(band(r.sub(0.62), 0.03).mul(0.8)).add(band(r.sub(0.8), 0.015).mul(0.5))
-    add(new THREE.PlaneGeometry(0.75, 0.75), light(THREE.MeshBasicNodeMaterial, {
-      colorNode: mix(mood, PALE, 0.35),
-      opacityNode: saturate(lens.mul(smoothstep(0, 0.2, on)).mul(smoothstep(1, 0.85, r))),
-    })).position.z = -0.97
+
+    // Motes of it, each carried from the brain to its own spot on the table.
+    const MOTES = 220
+    const id = float(instanceIndex)
+    const u = fract(time.mul(hash(id).mul(0.16).add(0.2)).add(hash(id.add(411))))
+    const turn = hash(id.add(97)).mul(TAU)
+    const spot = vec3(cos(turn).mul(1.75), sin(turn).mul(0.95), 0.05).mul(vec3(vec2(hash(id.add(1213)).sqrt()), 1))
+    const r = length(uv().sub(0.5))
+    const geometry = new THREE.PlaneGeometry(1, 1)
+    const material = light(THREE.SpriteNodeMaterial, {
+      positionNode: mix(source, spot, u),
+      scaleNode: hash(id.add(31)).mul(0.022).add(0.014).mul(step(u, beam)),
+      colorNode: mix(ROSE, PALE, smoothstep(0.2, 0.9, u)),
+      opacityNode: exp(r.mul(-8)).mul(smoothstep(0.5, 0.35, r)).mul(smoothstep(0, 0.2, u)).mul(smoothstep(1, 0.85, u)).mul(surge.mul(0.8).add(0.9)).mul(beam),
+    })
+    const motes = new THREE.Sprite(material)
+    motes.count = MOTES
+
+    // And before it wills anything, light drawn in to it from all around, quickening.
+    const DRAWN = 140
+    const v = fract(time.mul(hash(id.add(7)).mul(0.5).add(0.75)).add(hash(id.add(619))))
+    const high = hash(id.add(23)).mul(2).sub(1)
+    const way = vec3(vec2(cos(turn), sin(turn)).mul(high.mul(high).oneMinus().sqrt()), high)
+    const drawing = light(THREE.SpriteNodeMaterial, {
+      positionNode: source.add(way.mul(v.mul(v).oneMinus().mul(hash(id.add(53)).mul(0.5).add(0.75)))),
+      scaleNode: hash(id.add(31)).mul(0.03).add(0.02),
+      colorNode: mix(ROSE, PALE, hash(id.add(5)).mul(0.6)),
+      opacityNode: exp(r.mul(-8)).mul(smoothstep(0.5, 0.35, r)).mul(smoothstep(0, 0.35, v)).mul(smoothstep(1, 0.8, v)).mul(gather).mul(1.6),
+    })
+    const drawn = new THREE.Sprite(drawing)
+    drawn.count = DRAWN
+    for (const sprite of [motes, drawn]) {
+      sprite.geometry = geometry // not three's shared sprite quad
+      sprite.frustumCulled = false
+      table.add(sprite)
+    }
+    disposables.push(geometry, material, drawing)
   }
 
   // ── Ground silos ── a hatch that opens into a column of light.
@@ -201,7 +236,7 @@ export async function createHologram() {
     return out.set(Math.cos(a) * 1.72, Math.sin(a) * 1.0, 0.86 + 0.14 * Math.sin(a * 2 + i))
   }
   const satellites = Array.from({ length: SATELLITES }, () => {
-    const craft = new THREE.Group()
+    const craft = afterGlass(new THREE.Group())
     const wire = light(THREE.LineBasicNodeMaterial, { colorNode: PALE, opacityNode: on.mul(0.95) })
     const skin = light(THREE.MeshBasicNodeMaterial, { colorNode: mood, opacityNode: on.mul(0.3) })
     disposables.push(wire, skin)
@@ -235,7 +270,7 @@ export async function createHologram() {
       table.remove(scene.group)
       scene.parts.forEach((part) => part.dispose())
     }
-    scene = { group: new THREE.Group(), parts: [] }
+    scene = { group: afterGlass(new THREE.Group()), parts: [] }
     table.add(scene.group)
     const keep = (object, ...parts) => {
       object.frustumCulled = false
@@ -376,7 +411,7 @@ export async function createHologram() {
   }
   setPlaces([])
 
-  let clock = 0
+  let age = 0 // since the brain noticed this place (willAt)
   return {
     object: group,
     setPlaces,
@@ -388,26 +423,39 @@ export async function createHologram() {
       table.updateWorldMatrix(true, false)
       return out.copy(tips[i]).applyMatrix4(table.matrixWorld)
     },
-    // dt in seconds; pointer -0.5..0.5. Returns the show's phase for the page's readouts.
-    tick(t, dt, pointer) {
-      clock += dt
-      on.value = Math.min(1, on.value + dt / 1.8)
+    // Where the light comes from, in the world.
+    from(position) {
+      table.updateWorldMatrix(true, false)
+      table.worldToLocal(source.value.copy(position))
+    },
+    // dt in seconds; pointer -0.5..0.5; `willed` while the brain keeps the map up. Returns
+    // the show's phase for the page's readouts (null while dark), and the brain's state.
+    tick(t, dt, pointer, willed) {
+      if (willed) age += dt
+      const clock = Math.max(0, age - WAKE)
+      const lit = willed && clock > 0
+      on.value = lit ? Math.min(1, on.value + dt / 1.8) : Math.max(0, on.value - dt / 0.5)
+      if (!willed && on.value === 0) age = 0
+      const will = willAt(age)
+      beam.value = willed ? will.beam : Math.max(0, beam.value - dt / 0.4)
+      gather.value = willed ? will.gather : 0
+      surge.value = will.surge
       show.value = clock % CYCLE
       hum.value = 1 + 0.04 * Math.sin(t * 2.3) + 0.03 * Math.sin(t * 5.1 + 1)
-      const phase = phaseAt(clock)
+      const phase = lit ? phaseAt(clock) : null
       const want = phase === 'alert' || phase === 'launch' ? 1 : 0
       alert.value += (want - alert.value) * (1 - Math.exp(-dt * 1.5)) // ramps, never strobes
-      table.rotation.set(-0.98 + pointer[1] * 0.12, 0, 0.05 * Math.sin(t * 0.23) + pointer[0] * 0.14)
+      table.rotation.set(-LEAN + pointer[1] * 0.12, 0, 0.05 * Math.sin(t * 0.23) + pointer[0] * 0.14)
       satellites.forEach((craft, i) => {
         orbit(i, show.value, craft.position)
         craft.rotation.set(0.5, t * 0.25 + i, 0.2)
       })
-      return phase
+      return { phase, will }
     },
-    // Out of view: dark, and ready to switch on again from the start.
+    // Out of view: dark, and ready to be willed again from the start.
     reset() {
-      clock = 0
-      on.value = alert.value = show.value = 0
+      age = 0
+      on.value = alert.value = show.value = beam.value = gather.value = surge.value = 0
     },
     dispose() {
       scene.parts.forEach((part) => part.dispose())

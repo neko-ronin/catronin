@@ -29,6 +29,30 @@ export const FLIGHT = 4
 export const PHASES = [[0, 'watch'], [2.5, 'alert'], [5, 'launch'], [9.5, 'bloom'], [18, 'watch']]
 export const phaseAt = (t) => PHASES.findLast(([from]) => t % CYCLE >= from)[1]
 
+// The brain's part (brain.js). It sees the map's place come into view, glides over it,
+// gathers itself, and wills the map into being: the show starts WAKE seconds in, when its
+// light reaches the table. It gathers again before each launch, which is its doing too.
+export const WAKE = 2.5
+const LAUNCH = PHASES.find(([, name]) => name === 'launch')[0]
+const ramp = (x, from, to) => {
+  const u = Math.min(1, Math.max(0, (x - from) / (to - from)))
+  return u * u * (3 - 2 * u)
+}
+// `age` is seconds since it noticed. Everything is 0..1, but `front`: where the wave of
+// thought is in the brain, from 1.4 above its middle to 1.6 below.
+export function willAt(age) {
+  const show = age - WAKE
+  const waking = show < 2.5 // the first surge has died away by then
+  const since = waking ? age - 1.7 : (show % CYCLE) - LAUNCH // the moment it wills it
+  const before = waking ? 0.8 : 1.6 // how long it gathers first
+  return {
+    gather: since < 0 ? ramp(since, -before, -0.1) : 1 - ramp(since, 0, 0.25),
+    surge: since < 0 ? 0 : ramp(since, 0, 0.3) * Math.exp(-Math.max(0, since - 0.3) * 1.3),
+    front: 1.4 - 3 * Math.min(1, Math.max(0, since / 0.9)),
+    beam: ramp(age, 1.9, WAKE),
+  }
+}
+
 // Who launches at what, and when: ground first, then orbit, newest visitors first.
 export function launches(places, most = 16) {
   const real = places.slice(0, most).map((p) => [p.lat, p.lon])

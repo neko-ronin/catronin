@@ -4,7 +4,7 @@ import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { Bone, Group, Quaternion } from 'three/webgpu'
-import { CYCLE, FLIGHT, SILOS, arrangeLabels, launches, phaseAt, placeName, project, tagOf } from '../../src/home/vibes-geo.js'
+import { CYCLE, FLIGHT, SILOS, arrangeLabels, launches, WAKE, phaseAt, placeName, project, tagOf, willAt } from '../../src/home/vibes-geo.js'
 import { createSwimLayer, paddle } from '../../src/home/swim.js'
 
 assert.deepEqual(project(84, -180), [0, 0])
@@ -29,6 +29,24 @@ for (const n of [0, 1, 9, 16, 200]) {
 }
 assert.deepEqual([0, 3, 6, 12, 20, CYCLE + 3].map(phaseAt), ['watch', 'alert', 'launch', 'bloom', 'watch', 'alert'])
 console.log('ok: every show finishes before the next, with or without visitors')
+
+// The brain causes the map and every launch: it gathers, then wills it, then it happens.
+const peak = (key, from, to) => {
+  let best = from
+  for (let t = from; t < to; t += 0.01) if (willAt(t)[key] > willAt(best)[key]) best = t
+  return best
+}
+assert.ok(peak('gather', 0, WAKE) < peak('surge', 0, WAKE), 'it must gather before it wills')
+assert.equal(willAt(peak('surge', 0, WAKE) - 0.2).beam, 0, 'light left the brain before it willed it')
+assert.ok(willAt(WAKE).beam === 1 && willAt(WAKE + 200).beam === 1, 'the light must reach the table as the map starts, and stay')
+for (const show of [0, CYCLE, 5 * CYCLE]) {
+  const first = WAKE + show + Math.min(...launches([]).map(({ start }) => start))
+  assert.ok(willAt(first - 0.5).gather > 0.5 && willAt(first).surge > 0.5, 'a launch the brain did not will')
+}
+for (let t = 0; t < WAKE + 2 * CYCLE; t += 0.05) { // and nothing jumps
+  for (const key of ['gather', 'surge', 'beam']) assert.ok(Math.abs(willAt(t + 0.05)[key] - willAt(t)[key]) < 0.4, `${key} flashes at ${t.toFixed(2)}`)
+}
+console.log('ok: the brain gathers, wills and only then projects, and wills every launch')
 
 // Labels: Toronto, New York and Ashburn sit within a dozen pixels of each other.
 const room = { width: 1280, height: 800 }

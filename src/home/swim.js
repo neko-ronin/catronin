@@ -87,6 +87,7 @@ const approach = (from, to, rate, dt) => from + (to - from) * (1 - Math.exp(-rat
 // Angles are in radians for the body, degrees for the head and eye (ronin.aim).
 const LOOK = {
   map: { yaw: -0.95, head: { pitch: -24, yaw: -16 }, eye: { pitch: 4, yaw: -5 } },
+  brain: { yaw: -0.8, head: { pitch: -52, yaw: -18 }, eye: { pitch: 10, yaw: -5 } },
   visitor: { yaw: -0.5, head: { pitch: -40, yaw: 24 }, eye: { pitch: 0, yaw: 2 } },
 }
 const PITCH = -0.72 // chest up out of Tumbler's level swim, so his face can be seen

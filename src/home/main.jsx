@@ -140,7 +140,7 @@ function App() {
                 alt="Cat Ronin, a one-eyed grey tabby in a mustard beanie and red plaid shirt, greets a fluffy white companion holding a brass compass and an old field book." />
             </div>
             <figcaption className="night-only text-sm text-muted">
-              The Prismatic Egg incubates, from the Orbius light lab, rendered live with {live?.backend}{live?.hasSky ? ' and vgpu' : ''}.
+              The Boltzmann Brain wakes, from the Orbius light lab, rendered live with {live?.backend}{live?.hasSky ? ' and vgpu' : ''}.
             </figcaption>
           </figure>
         </section>

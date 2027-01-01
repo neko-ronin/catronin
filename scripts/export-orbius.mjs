@@ -1,18 +1,18 @@
 // Export what's inside an Orbius project's glass as a standalone shader bundle.
 // Uses Orbius's own exportFamily(), so the site renders exactly what Orbius does.
 //   node scripts/export-orbius.mjs <project> [path/to/orbius]
-//   e.g. node scripts/export-orbius.mjs goddess-egg   -> src/home/goddess-egg.bundle.json
+//   e.g. node scripts/export-orbius.mjs boltzman   -> src/home/boltzman.bundle.json
 import { readFileSync, writeFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { homedir } from 'node:os'
 
-const name = process.argv[2] ?? 'goddess-egg'
+const name = process.argv[2] ?? 'boltzman'
 const orbius = resolve(process.argv[3] ?? `${homedir()}/Repos/vibes/orbius`)
-const { exportFamily } = await import(`${orbius}/src/materials/export.js`)
-const { palettes } = await import(`${orbius}/src/project.js`)
-const { familyById, parseControls, uniformName } = await import(`${orbius}/src/materials/families.js`)
+const { exportFamily } = await import(`${orbius}/src/desktop/materials/export.js`)
+const { palettes } = await import(`${orbius}/src/desktop/project.js`)
+const { familyById, parseControls, uniformName } = await import(`${orbius}/src/desktop/materials/families.js`)
 
-const project = JSON.parse(readFileSync(`${orbius}/saves/projects/${name}.json`, 'utf8'))
+const project = JSON.parse(readFileSync(`${orbius}/public/collection/${name}.json`, 'utf8'))
 const shell = project.objects.find((o) => o.role === 'glass' && o.contents)
 if (!shell) throw Error(`${name}.json has no glass object with contents`)
 
@@ -37,7 +37,7 @@ if (bundle.fragment.includes('texture(uChemistry')) throw Error('This look sampl
 
 const out = new URL(`../src/home/${name}.bundle.json`, import.meta.url)
 writeFileSync(out, JSON.stringify({
-  source: `orbius/saves/projects/${name}.json`,
+  source: `orbius/public/collection/${name}.json`,
   name: project.name,
   exposure: project.config.exposure,
   shell: { ior: shell.ior, thickness: shell.thickness, opacity: shell.opacity, contentsScale: shell.contents.scale },

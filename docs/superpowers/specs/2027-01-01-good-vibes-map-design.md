@@ -12,6 +12,8 @@ home page. It shows where visitors came from and launches the "Good Vibes Swarm"
   to the site.
 - Cat Ronin floats beside it with Tumbler's underwater swim, looking at the map, then
   at the visitor, back and forth.
+- The Boltzmann brain from the top of the page initiates, wills and projects the map: it
+  comes over, gathers light, and its beam brings the map up. It wills each launch too.
 - Typical visitor information is stored for later analysis and never shown in the widget.
 - Stay inside Cloudflare's free plan.
 
@@ -29,6 +31,7 @@ cat and GPU context) and a globe (hides half the visitors).
 | Projection, land mask, launch schedule | `src/home/vibes-geo.js`, `public/vibes/land.png` |
 | Hologram (night) | `src/home/hologram.js` |
 | Section and readouts (night only) | `src/home/vibes.jsx`, `home.css` |
+| The brain, and when it does what | `src/home/brain.js`, `willAt` in `src/home/vibes-geo.js` |
 | Underwater swim | `src/home/swim.js`, `swim.clip.json` |
 
 ## Data

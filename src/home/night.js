@@ -1,19 +1,19 @@
 // The night stage, loaded in the background only on capable browsers.
 //   sky:      vgpu fullscreen WGSL effect (WebGPU only; skipped without it)
-//   specimen: three.js glass dodecahedron holding Orbius's Goddess Egg silk
+//   brain:    Orbius's Boltzman brain in dodecahedral glass (brain.js)
 //   title:    the hero's "CAT RONIN" as physical letters (hero-text.js)
 //   ronin:    Cat Ronin sitting on them (ronin.js, ronin-director.js)
-//   vibes:    further down, the Good Vibes hologram (hologram.js), him afloat beside it (swim.js)
+//   vibes:    further down, the Good Vibes hologram (hologram.js), which the brain comes over
+//             to project, and him afloat beside it (swim.js)
 // All read one lerped scroll clock (progress 0..1) and a lerped pointer.
 import * as THREE from 'three/webgpu'
 import { createRenderer } from '../enhance.jsx'
 import skyShader from './sky.wgsl'
-import { createOrbiusFamily } from './orbius-family.js'
-import eggBundle from './goddess-egg.bundle.json'
+import { createBrain } from './brain.js'
 import { loadRonin } from './ronin.js'
 import { createDirector } from './ronin-director.js'
 import { createHeroText } from './hero-text.js'
-import { createHologram, RADIUS } from './hologram.js'
+import { createHologram, LEAN, RADIUS } from './hologram.js'
 import { createFloater } from './swim.js'
 import { arrangeLabels, loadMap } from './vibes-geo.js'
 
@@ -69,49 +69,6 @@ async function mountSky(el) {
   }
 }
 
-function makeSpecimen() {
-  const group = new THREE.Group()
-
-  // Glass optics: Orbius's shell IOR, no dispersion, so the contents stay legible.
-  const glass = new THREE.Mesh(
-    new THREE.DodecahedronGeometry(1, 0),
-    new THREE.MeshPhysicalMaterial({
-      color: '#f1ecf7',
-      transmission: 1,
-      roughness: 0.04,
-      ior: 1.4,
-      thickness: 0.9,
-      clearcoat: 0.3,
-      envMapIntensity: 1,
-      transparent: true,
-    }),
-  )
-  group.add(glass)
-  // Lit edges, so the geodesic reads even where the glass is clearest.
-  group.add(new THREE.LineSegments(new THREE.EdgesGeometry(glass.geometry), new THREE.LineBasicMaterial({ color: '#f3e6d0', transparent: true, opacity: 0.28 })))
-
-  // The contents are Orbius's own render of the Goddess Egg's prismatic silk, drawn
-  // onto a card that always faces the camera. It is raymarched, so it still turns
-  // in real 3D.
-  const brain = createOrbiusFamily(eggBundle, 512)
-  const map = new THREE.CanvasTexture(brain.canvas)
-  map.colorSpace = THREE.SRGBColorSpace
-  // No mipmaps: averaging would melt the silk's one-pixel filaments into flat colour.
-  map.generateMipmaps = false
-  map.minFilter = THREE.LinearFilter
-  // The WebGL canvas holds premultiplied colour (alpha = brightest channel). Upload
-  // it as-is: un-premultiplying would divide by alpha and saturate every faint veil.
-  map.premultiplyAlpha = true
-  const core = new THREE.Mesh(
-    new THREE.PlaneGeometry(1.3, 1.3),
-    // Opaque (empty pixels discarded) so it lands in the pass the glass's
-    // transmission samples: the shell genuinely refracts the brain.
-    new THREE.MeshBasicMaterial({ map, alphaTest: 0.04, toneMapped: false }), // Orbius already tone-mapped it
-  )
-  group.add(core)
-  return { group, core, brain, map }
-}
-
 const clamp01 = (x) => Math.min(1, Math.max(0, x))
 const easeOutCubic = (x) => 1 - (1 - x) ** 3
 const easeOutBack = (x) => 1 + 2.4 * (x - 1) ** 3 + 1.4 * (x - 1) ** 2 // overshoots, settles
@@ -164,9 +121,10 @@ export async function mount(el, onFirstFrame) {
   const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 100)
   camera.position.z = 7
   camera.updateMatrixWorld()
-  const { group, core, brain, map } = makeSpecimen()
+  const brain = createBrain()
+  const { group } = brain
   scene.add(group)
-  step('specimen')
+  step('brain')
 
   // The hero title as physical letters, and Cat Ronin sitting on them. Either can
   // fail on its own (fonts, a missing file) and the rest of the scene carries on.
@@ -250,6 +208,10 @@ export async function mount(el, onFirstFrame) {
   // whether it is, because then he is there and not up on the title.
   const CAT_Z = 1.5 // in front of the table's near rim
   let phase = null
+  let willed = false // the brain is at the map, or on its way
+  let will // what it is doing there (willAt)
+  let posted = 0 // 0 in its corner .. 1 over the table
+  const post = { position: new THREE.Vector3(), radius: 1, scale: 1 }
   let afloat = false
   let asked = false
 
@@ -278,6 +240,9 @@ export async function mount(el, onFirstFrame) {
         const r = el.getBoundingClientRect()
         return { x: r.left - box.left, y: r.top - box.top, w: r.width, h: r.height }
       })
+      tip.copy(post.position).project(camera)
+      const r = post.radius
+      blocked.push({ x: ((tip.x + 1) / 2) * w - box.left - r, y: ((1 - tip.y) / 2) * h - box.top - r, w: 2 * r, h: 2 * r })
       const spots = arrangeLabels(tips, box, blocked, box.width < 600 ? 6 : 12)
       named = spots.flatMap((spot, i) => {
         names[i].toggleAttribute('data-off', !spot)
@@ -307,20 +272,37 @@ export async function mount(el, onFirstFrame) {
       holo.object.visible = inView
       if (!inView) {
         holo.reset()
+        willed = false
+        will = undefined
         phase = null
         delete vibesBox.dataset.phase
       }
     }
     if (!inView) return false
+    // It waits for a good part of the table to be on screen, and for the night to have opened.
+    const seen = (Math.min(h, box.bottom) - Math.max(0, box.top)) / Math.min(h, box.height)
+    if (seen < 0.25) willed = false
+    else if (seen > 0.55 && openAt !== null && t - openAt > 1.1) willed = true
     // Seen in perspective, the tilted table comes out about 0.8 as tall as it is wide.
     const s = Math.min(box.width / (2.1 * RADIUS), box.height / (1.78 * RADIUS)) * pxToWorld(h)
     holo.object.position.copy(toPlane(box.left + box.width / 2, box.top + box.height * 0.51, w, h))
     holo.object.scale.setScalar(s)
-    const now = holo.tick(t, dt, shown.pointer)
-    if (now !== phase) {
-      phase = vibesBox.dataset.phase = now // home.css shows the matching readouts
-      if (now !== 'watch') floater?.look(now === 'bloom' ? 'visitor' : 'map', t)
+    // Its post is straight up from the middle of the table, which leans back from us.
+    const up = box.width < 600 ? 2.7 : 1.36
+    post.position.copy(holo.object.position)
+    post.position.y += Math.sin(LEAN) * up * s
+    post.position.z += Math.cos(LEAN) * up * s
+    post.radius = Math.min(box.height * 0.1, box.width * 0.15)
+    post.scale = post.radius * pxToWorld(h) * (1 - post.position.z / camera.position.z)
+    const now = holo.tick(t, dt, shown.pointer, willed)
+    will = now.will
+    if (now.phase !== phase) {
+      phase = now.phase
+      if (phase) vibesBox.dataset.phase = phase // home.css shows the matching readouts
+      else delete vibesBox.dataset.phase
+      if (phase !== 'watch') floater?.look(phase === 'bloom' ? 'visitor' : 'map', t)
     }
+    if (!phase && willed) floater?.look('brain', t)
     label(box, w, h)
     return true
   }
@@ -388,15 +370,17 @@ export async function mount(el, onFirstFrame) {
     shown.pointer = shown.pointer.map((v, i) => v + (target.pointer[i] - v) * LERP)
     const p = shown.progress
 
-    // Past the hero, the specimen shrinks into the top-right corner like a lantern,
+    camera.aspect = w / h
+    camera.updateProjectionMatrix()
+    const beside = holo ? project(t, dt, w, h) : false
+
+    // Past the hero, the brain shrinks into the top-right corner like a lantern,
     // so it never sits on text. `away` is 0 in the hero and 1 once it has left.
     const away = smooth(Math.min(1, scrollY / innerHeight), shown)
     // Upright phones start it small at the upper left, clear of the cat, and set back
     // so the title scrolls past in front of it (`far` keeps its size on screen).
     const [cx, cy, size] = UPRIGHT.matches ? [0.24, 0.27, 0.8] : [0.68, 0.5, 1]
     const center = [cx + away * (0.92 - cx), cy + away * (0.16 - cy)]
-    camera.aspect = w / h
-    camera.updateProjectionMatrix()
     const halfH = Math.tan((camera.fov * Math.PI) / 360) * camera.position.z
     const z = UPRIGHT.matches ? -1.2 : 0
     const far = 1 - z / camera.position.z
@@ -404,6 +388,14 @@ export async function mount(el, onFirstFrame) {
     group.position.x *= far
     group.position.y *= far
     group.scale.setScalar(Math.min(1, camera.aspect * 0.75) * (size + away * (0.28 - size)) * far)
+    // At the map it leaves that corner for its post, and draws itself in before each surge.
+    posted = clamp01(posted + (willed ? dt : -dt) / 1.2)
+    const there = posted * posted * (3 - 2 * posted)
+    group.position.lerp(post.position, there)
+    group.scale.setScalar(group.scale.x + (post.scale - group.scale.x) * there)
+    if (will) group.scale.multiplyScalar(1 - 0.09 * will.gather + 0.07 * will.surge)
+    group.position.y += there * 0.02 * Math.sin(t * 0.9)
+    if (beside) holo.from(group.position)
     group.rotation.set(0.35 + shown.pointer[1] * 0.6 + p * 2.2, t * 0.12 + shown.pointer[0] * 0.8 + p * 3.1, 0)
 
     // Letters pinned to the DOM title every frame (resizes, scrolling), rising out
@@ -412,22 +404,19 @@ export async function mount(el, onFirstFrame) {
       const since = openAt === null ? -1 : t - openAt
       title.layout((px, py) => toPlane(px, py, w, h), pxToWorld(h), since < 0 ? 0 : easeOutCubic(clamp01((since - RISE_AT) / RISE_FOR)))
     }
-    const beside = holo ? project(t, dt, w, h) : false
     if (ronin && beside) float(t, dt, w, h)
     else if (ronin) {
       if (afloat) land()
       sit(t, dt, openAt === null ? -1 : t - openAt)
     }
 
-    // Card faces the camera; the brain's own rotation follows the glass instead.
-    core.quaternion.copy(group.quaternion).invert()
-    brain.render(t, group.rotation.y, shown.pointer[1] * 0.4)
-    map.needsUpdate = true
+    brain.render(t, camera, handle.renderer.domElement.height, shown.pointer[1] * 0.4, will)
 
     if (ronin) ronin.ink(camera, handle.renderer.domElement.height)
     handle.renderer.render(scene, camera)
     try {
-      sky?.draw({ progress: p, center, pointer: shown.pointer })
+      headScreen.copy(group.position).project(camera)
+      sky?.draw({ progress: p, center: [(headScreen.x + 1) / 2, (1 - headScreen.y) / 2], pointer: shown.pointer })
     } catch (err) {
       console.warn('[night] sky failed, dropping it:', err)
       sky.dispose()
@@ -457,14 +446,14 @@ export async function mount(el, onFirstFrame) {
     // opening must not start on a stalled compositor. The Orbius draw comes first:
     // its WebGL pipeline builds on first draw too, and the frame's texture upload
     // waits on it, so the same wait covers both.
-    brain.render(0)
+    brain.warm()
     renderer.render(scene, camera)
     if (ronin) ronin.object.visible = false
     if (holo) holo.object.visible = false
     if (renderer.backend.isWebGPUBackend) await renderer.backend.device.queue.onSubmittedWorkDone()
     step('warm')
   })
-  if (import.meta.env.DEV) window.__night = { THREE, scene, camera, title, ronin, holo } // console debugging only
+  if (import.meta.env.DEV) window.__night = { THREE, scene, camera, title, ronin, holo, brain } // console debugging only
 
   return {
     backend: handle.backend,
@@ -493,7 +482,6 @@ export async function mount(el, onFirstFrame) {
       ronin?.dispose()
       title?.dispose()
       holo?.dispose()
-      map.dispose()
       sky?.dispose()
       el.replaceChildren()
     },
