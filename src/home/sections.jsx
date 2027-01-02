@@ -192,7 +192,12 @@ export function Lab({ webgl2 }) {
             <p className="text-lg text-muted">
               Eight people born with powers in a city that breaks. Nobody has been tuned to be fair. One of them is me.
             </p>
-            <div className="game-actions"><Unreleased /></div>
+            <div className="game-actions">
+              {navigator.gpu ? <>
+                <a href="https://mutie.catronin.com/" className="pill pill--go">Play Mutie Patooties</a>
+                <span className="text-muted">Needs a keyboard and mouse, or a gamepad.</span>
+              </> : <span className="text-muted">Playing needs WebGPU, and this browser does not offer it.</span>}
+            </div>
           </div>
         </div>
         <div className="mutie-stills">
