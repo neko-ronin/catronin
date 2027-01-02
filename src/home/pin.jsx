@@ -1,10 +1,12 @@
-// Sections that lock to the screen for a stretch of scrolling, and the rail at the edge of
-// the page that shows how much of each is left. The locking is position: sticky (.pin in
-// home.css); this only measures it.
+// The big scenes, each with a screen to itself. They drag a little against the scroll as
+// they pass through the frame (.pin in home.css), and the rail at the edge of the page shows
+// where the reader is among them. Like everything marked data-scene, they ease into place
+// when the reader pauses (settle.js).
 import { useEffect, useRef, useState } from 'react'
+import { mountSettle } from './settle.js'
 
 export const Pin = ({ id, name, children }) => (
-  <div id={id} className="pin" data-name={name}>
+  <div id={id} data-scene className="pin" data-name={name}>
     <div className="pin-frame">{children}</div>
   </div>
 )
@@ -13,6 +15,7 @@ export function Rail() {
   const nav = useRef(null)
   const [stops, setStops] = useState([])
   useEffect(() => setStops([...document.querySelectorAll('.pin')].map((el) => ({ el, id: el.id, name: el.dataset.name }))), [])
+  useEffect(mountSettle, [])
 
   useEffect(() => {
     if (!stops.length) return
@@ -20,13 +23,12 @@ export function Rail() {
     const update = () => {
       let on = false
       stops.forEach(({ el }, i) => {
-        const { top, bottom, height } = el.getBoundingClientRect()
-        // Nothing to hold: too small a screen, reduced motion, or the map on paper.
-        const hold = height - el.firstElementChild.offsetHeight
-        links[i].hidden = hold < 1
-        if (hold < 1) return
-        links[i].style.setProperty('--p', Math.min(1, Math.max(0, -top / hold)))
-        const here = top < innerHeight / 2 && bottom > innerHeight / 2
+        const { top, height } = el.getBoundingClientRect()
+        links[i].hidden = !height // the map is not there on paper
+        if (!height) return
+        const p = (innerHeight / 2 - top) / height // half full when the scene is in frame
+        links[i].style.setProperty('--p', Math.min(1, Math.max(0, p)))
+        const here = p > 0 && p < 1
         links[i].setAttribute('aria-current', here)
         on ||= here
       })

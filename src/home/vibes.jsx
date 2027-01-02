@@ -81,15 +81,17 @@ export function GoodVibes() {
           </ul>
         </div>
         </Pin>
-        {places.length > 1 && (
-          <p className="vibes-places">
-            <span className="text-muted">Also heard from </span>
-            {places.slice(1, 9).map(fullName).join(' / ')}
+        <div data-scene>
+          {places.length > 1 && (
+            <p className="vibes-places">
+              <span className="text-muted">Also heard from </span>
+              {places.slice(1, 9).map(fullName).join(' / ')}
+            </p>
+          )}
+          <p className="vibes-note text-muted">
+            Places and tags are guesses from IP addresses, and the addresses are not kept. Opening agi.catronin.com also notes your browser, device, language, network and the site you came from, for a year.
           </p>
-        )}
-        <p className="vibes-note text-muted">
-          Places and tags are guesses from IP addresses, and the addresses are not kept. Opening agi.catronin.com also notes your browser, device, language, network and the site you came from, for a year.
-        </p>
+        </div>
       </div>
     </section>
   )

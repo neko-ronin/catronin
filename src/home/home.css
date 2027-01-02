@@ -362,6 +362,13 @@
   display: grid;
   gap: 4.5rem;
 }
+/* The closing line sits inside the last print's box, so the two come into frame together. */
+.wall > :last-child {
+  padding-bottom: 6.75rem;
+}
+.wall-end {
+  margin-top: -1.75rem;
+}
 .print {
   display: block;
   width: 100%;
@@ -580,30 +587,51 @@
     flex-basis: 100%;
   }
 }
-/* ── Pins ── a .pin-frame locks to the screen while --hold worth of page scrolls by, then
-   lets go. The hold is a spacer, not padding: a sticky box only travels inside its
-   parent's content box. Without a --hold, all of this does nothing. */
-.pin::after {
-  content: '';
-  display: block;
-  height: var(--hold, 0px);
-}
-.pin-frame {
-  position: sticky;
-  top: 0;
-}
+/* ── Scenes ── a .pin is a scene with the screen to itself (pin.jsx). */
 @media (prefers-reduced-motion: no-preference) {
-  .vibes .pin {
-    --hold: 80svh;
-  }
   .vibes .pin-frame {
     display: grid;
     align-items: center;
     min-height: 100svh;
   }
+  /* The drag. The page scrolls as it always does, but the scene slides down its own spare
+     height (--give) on the way, so it passes at full speed, then under half speed as it
+     comes into frame, then full speed again. The curve is smoothstep. With the range below
+     (one screen long) the slowest point is 1 - 1.5 * give: raise --give for more drag, and
+     keep it under 65svh or the scene would move backwards. */
+  @supports (animation-timeline: view()) {
+    .pin {
+      --give: 0svh;
+      view-timeline: --scene block;
+    }
+    .vibes,
+    .vibes .pin {
+      --give: 40svh;
+    }
+    .pin::after {
+      content: '';
+      display: block;
+      height: var(--give);
+    }
+    .pin-frame {
+      animation: drag cubic-bezier(0.3333, 0, 0.6667, 1) both;
+      animation-timeline: --scene;
+      animation-range: entry 70% exit 30%;
+    }
+    /* Links land with the scene in frame, halfway through the drag. */
+    .vibes,
+    .pin {
+      scroll-margin-top: calc(var(--give) / -2);
+    }
+  }
 }
-/* The rail: a tick for each pin, filling as its hold runs out. It lives in the page's
-   side gutter, so it is only as wide as that. */
+@keyframes drag {
+  to {
+    transform: translateY(var(--give));
+  }
+}
+/* The rail: a tick for each scene, filling as it passes; half full is in frame. It lives
+   in the page's side gutter, so it is only as wide as that. */
 .rail {
   position: fixed;
   z-index: 20;
@@ -784,11 +812,11 @@
   }
 }
 
-/* Each game holds the screen where one fits on it whole. Footage gives up height to make
+/* Each game gets the screen to itself where one fits on it whole. Footage gives up height to make
    room for the words; the viewer still shows all of it. */
 @media (min-width: 900px) and (min-height: 640px) and (prefers-reduced-motion: no-preference) {
   .lab .pin {
-    --hold: 60svh;
+    --give: 40svh;
   }
   .lab .pin-frame {
     display: grid;
@@ -807,7 +835,7 @@
     max-width: min(26rem, (100svh - 5rem) * 9 / 16);
   }
   .game--mutie .game-info p {
-    max-width: 34ch; /* held here, a longer line would sit on the night's glass specimen */
+    max-width: 34ch; /* framed, a longer line would sit on the night's glass specimen */
   }
 }
 

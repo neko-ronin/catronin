@@ -94,13 +94,13 @@ export function Orbography({ orbius }) {
     <section id="specimens" className="orbography" aria-labelledby="orbography-title">
       <Studio />
       <div className="wrap relative">
-        <header className="sitting">
+        <header data-scene className="sitting">
           <h2 id="orbography-title" className="section-title">Orbography</h2>
           <p className="mt-4 max-w-[30ch] text-xl leading-snug">Studio portraits of orbs. They know they’re being photographed.</p>
         </header>
         <ul className="wall">
           {PRINTS.map((p, i) => (
-            <li key={p.slug} style={{ '--at': p.at, '--drop': `${p.drop ?? 0}rem` }}>
+            <li key={p.slug} data-scene style={{ '--at': p.at, '--drop': `${p.drop ?? 0}rem` }}>
               <button type="button" className="print" onClick={() => open(i)} aria-label={`Open ${p.name}`}>
                 <Footage item={p} />
               </button>
@@ -110,7 +110,7 @@ export function Orbography({ orbius }) {
           ))}
         </ul>
         {orbius && (
-          <p className="mt-20 text-lg">
+          <p className="wall-end text-lg">
             Every sitter was made in <a href="https://orbius.catronin.com/" className="underline decoration-accent decoration-2">Orbius</a>.
           </p>
         )}
@@ -139,8 +139,10 @@ export function Lab({ webgl2 }) {
 
   return (
     <section id="lab" className="wrap lab" aria-labelledby="lab-title">
-      <h2 id="lab-title" className="section-title">Lab</h2>
-      <p className="mt-4 text-xl leading-snug">Mostly games.</p>
+      <header data-scene>
+        <h2 id="lab-title" className="section-title">Lab</h2>
+        <p className="mt-4 text-xl leading-snug">Mostly games.</p>
+      </header>
 
       <Pin id="tumbler" name="Tumbler">
       <article className="game game--tumbler">

@@ -110,7 +110,7 @@ function App() {
       </header>
 
       <main className="relative z-10">
-        <section className="hero wrap grid min-h-[calc(100svh-88px)] items-center gap-8 pb-16 lg:grid-cols-12">
+        <section data-scene className="hero wrap grid min-h-[calc(100svh-88px)] items-center gap-8 pb-16 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <h1 className="hero-title font-display text-[clamp(5rem,15vw,13.5rem)] font-black uppercase leading-[0.8] tracking-[-0.01em]">
               {/* Each word is rebuilt as physical letters in the night scene
@@ -152,7 +152,7 @@ function App() {
       </main>
       <Rail />
 
-      <footer className="wrap relative z-10 flex flex-wrap justify-between gap-3 py-10 text-sm text-muted">
+      <footer data-scene className="wrap relative z-10 flex flex-wrap justify-between gap-3 py-10 text-sm text-muted">
         <span>catronin.com</span>
         <span>[React, three.js]  served from Cloudflare</span>
       </footer>
