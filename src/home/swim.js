@@ -91,6 +91,8 @@ const LOOK = {
   visitor: { yaw: -0.5, head: { pitch: -40, yaw: 24 }, eye: { pitch: 0, yaw: 2 } },
 }
 const PITCH = -0.72 // chest up out of Tumbler's level swim, so his face can be seen
+const CALM = 0.35 // how fast he swims, against the game: he is only keeping himself afloat
+const DROWSY = 0.25 // how far his eyelid hangs, 0 open .. 1 shut
 
 export function createFloater(ronin) {
   const now = structuredClone(LOOK.map)
@@ -98,6 +100,7 @@ export function createFloater(ronin) {
   let at = 'map'
   let turnAt = 0
   let blinkAt = 1.5
+  let lid = DROWSY
   return {
     start(t) {
       ronin.play('swim', { fade: 0 })
@@ -112,27 +115,28 @@ export function createFloater(ronin) {
     tick(t, dt, { x, y, z, scale }) {
       if (t > turnAt) {
         at = at === 'map' ? 'visitor' : 'map'
-        turnAt = t + (at === 'map' ? 4.5 : 3) + Math.random() * 1.5
+        turnAt = t + (at === 'map' ? 8 : 5) + Math.random() * 2
         blinkAt = t // people blink as they look away; so does he
       }
       const want = LOOK[at]
-      now.yaw = approach(now.yaw, want.yaw, 1.8, dt)
+      now.yaw = approach(now.yaw, want.yaw, 0.9, dt)
       for (const axis of ['pitch', 'yaw']) {
-        now.head[axis] = approach(now.head[axis], want.head[axis], 3, dt)
+        now.head[axis] = approach(now.head[axis], want.head[axis], 1.6, dt)
         now.eye[axis] = approach(now.eye[axis], want.eye[axis], 20, dt) // eyes lead, the body follows
       }
-      stroke += dt * 3.2 // Tumbler's hover rate
+      stroke += dt * 3.2 * CALM // 3.2 is Tumbler's hover rate
       ronin.object.scale.setScalar(scale)
-      ronin.object.position.set(x + 0.03 * scale * Math.sin(t * 0.7), y + 0.07 * scale * Math.sin(t * 1.1), z)
-      ronin.object.rotation.set(PITCH + 0.05 * Math.sin(t * 0.9), now.yaw, 0.05 * Math.sin(t * 0.6), 'YXZ')
-      const shut = t > blinkAt && t < blinkAt + 0.14
-      if (t > blinkAt + 0.14) blinkAt = t + 2.5 + Math.random() * 4
+      ronin.object.position.set(x + 0.03 * scale * Math.sin(t * 0.4), y + 0.07 * scale * Math.sin(t * 0.65), z)
+      ronin.object.rotation.set(PITCH + 0.05 * Math.sin(t * 0.5), now.yaw, 0.05 * Math.sin(t * 0.35), 'YXZ')
+      // A cat at ease blinks slowly.
+      lid = approach(lid, t > blinkAt && t < blinkAt + 0.45 ? 1 : DROWSY, 9, dt)
+      if (t > blinkAt + 0.45) blinkAt = t + 4 + Math.random() * 4
       ronin.aim('head', now.head)
       ronin.aim('eye.L', now.eye)
-      ronin.aim('lid.L', { pitch: shut ? 23 : 0 })
-      ronin.aim('lid_lower.L', { pitch: shut ? -15.5 : 0 })
+      ronin.aim('lid.L', { pitch: 23 * lid })
+      ronin.aim('lid_lower.L', { pitch: -15.5 * lid })
       ronin.pose(paddle(stroke))
-      ronin.update(dt)
+      ronin.update(dt * CALM) // the clip under the strokes works his back and head
     },
     stop() {
       ronin.pose(null)
